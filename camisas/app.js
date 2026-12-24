@@ -1,0 +1,81 @@
+{
+const C = window.CATALOGO, $ = id => document.getElementById(id);
+const soles = n => 'S/ ' + n.toFixed(2).replace(/\.00$/, '');
+// ?v=03 en el enlace del video: el número llega escrito en el chat y se sabe qué video vendió. Se conserva al cambiar de página.
+let v = (new URLSearchParams(location.search).get('v') || '').replace(/[^\w-]/g, '').slice(0, 20);
+try { if (v) sessionStorage.setItem('v', v); else v = sessionStorage.getItem('v') || ''; } catch { /* navegación privada */ }
+const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t + (v ? ` (video ${v})` : ''))}`;
+const tabla = (cab, filas) => `<table><thead><tr>${cab.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(d => `<td>${d}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+// ---------- Catálogo (solo en la portada)
+if ($('rejilla')) {
+  const precio = m => m.precio == null ? 'Precio por WhatsApp' : soles(m.precio);
+  const filtros = [
+    ['todas', 'Todas'], ['tipo:lisa', 'Lisas'], ['tipo:rayas', 'A rayas'], ['tipo:cuello', 'Cuello blanco'],
+    ['color:blanco', 'Blancas', '#fff'], ['color:celeste', 'Celestes', '#8fc1ea'], ['color:azul', 'Azules', '#26407a'],
+    ['color:oscuro', 'Oscuras', '#26242c'], ['color:gris', 'Grises', '#a3a6ad'], ['color:lila', 'Lilas', '#b3a5de'],
+    ['color:rosado', 'Rosadas', '#ee9db6'], ['color:rojo', 'Guinda y coral', '#a02a3f'], ['color:verde', 'Verdes y turquesas', '#4db8b0'],
+    ['color:marron', 'Marrones', '#a5846f']
+  ];
+  let filtro = 'todas';
+  const pasa = m => { const [k, x] = filtro.split(':'); return !x || m[k] === x; };
+  const pinta = () => {
+    for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.f === filtro);
+    $('rejilla').innerHTML = C.modelos.filter(pasa).map((m, i) =>
+      `<button type="button" data-m="${m.id}"><img src="/camisas/img/${m.id}.webp" alt="" width="640" height="800"${i > 3 ? ' loading="lazy"' : ''}><h2>${m.nombre}</h2><p>Modelo ${m.id}${m.precio == null ? '' : ` · <b>${soles(m.precio)}</b>`}</p></button>`).join('');
+  };
+  $('filtros').innerHTML = filtros.map(([k, t, c]) => `<button type="button" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('');
+  $('filtros').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    filtro = b.dataset.f; pinta();
+    if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
+  };
+  $('total').textContent = `${C.modelos.length} modelos. Toca una camisa y pídela por WhatsApp.`;
+
+  let act;
+  const vista = (src, pie) => {
+    $('f-img').src = `/camisas/img/${src}.webp`; $('f-img').alt = `${act.nombre}: ${pie.toLowerCase()}`; $('f-pie').textContent = pie;
+    for (const b of $('f-vistas').children) b.setAttribute('aria-pressed', b.dataset.s === src);
+  };
+  const enlace = () => {
+    const t = $('f-talla').value, n = Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
+    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}. ¿Hay stock?`);
+  };
+  $('rejilla').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    act = C.modelos.find(m => m.id === b.dataset.m);
+    $('f-nombre').textContent = act.nombre;
+    $('f-detalle').textContent = `Modelo ${act.id}. ${precio(act)}.`;
+    const vs = [[act.id, 'Camisa', 'Imagen referencial'], ...(act.puesta ? [[act.puesta, 'Puesta', 'Imagen referencial con modelo creado por IA']] : []), ['real-' + act.id, 'Foto real', 'Foto real, en su empaque de tienda']];
+    $('f-vistas').innerHTML = vs.map(([s, t, p]) => `<button type="button" data-s="${s}" data-p="${p}">${t}</button>`).join('');
+    $('f-talla').innerHTML = '<option value="">No sé mi talla</option>' + (act.tallas || []).map(t => `<option>${t}</option>`).join('');
+    $('f-cant').value = 1;
+    vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal();
+  };
+  $('f-vistas').onclick = e => { const b = e.target.closest('[data-s]'); if (b) vista(b.dataset.s, b.dataset.p); };
+  $('f-talla').onchange = $('f-cant').oninput = enlace;
+  $('f-cerrar').onclick = () => $('ficha').close();
+  $('ficha').onclick = e => { if (e.target === $('ficha')) $('ficha').close(); };
+  pinta();
+}
+
+// ---------- Tablas de las páginas aparte: solo salen cuando hay datos
+if ($('medidas') && C.medidas.length) $('medidas').innerHTML = tabla(['Talla', 'Cuello', 'Pecho', 'Largo', 'Manga'], C.medidas.map(m => [m.talla, m.cuello, m.pecho, m.largo, m.manga]));
+if ($('escala') && C.mayor.length) $('escala').innerHTML = tabla(['Cantidad', 'Precio por camisa'], C.mayor.map(m => [`Desde ${m.desde}`, soles(m.precio)]));
+
+const textos = {
+  mayor: 'Hola, quiero camisas por mayor para revender. Cantidad aproximada: ___. Ciudad: ___.',
+  empresa: 'Hola, quiero cotizar camisas con logo bordado para mi empresa. Cantidad: ___.',
+  talla: 'Hola, quiero saber mi talla de camisa. Mis medidas en cm son: cuello ___, pecho ___.',
+  envio: 'Hola, quiero saber el envío de camisas a ___.',
+  general: 'Hola, vengo de la página de camisas.'
+};
+for (const a of document.querySelectorAll('[data-wa]')) { a.href = wa(textos[a.dataset.wa]); a.target = '_blank'; a.rel = 'noopener'; }
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) gtag('event', 'contacto_whatsapp', { origen: a.dataset.wa || a.id, video: v || 'directo' }); });
+
+if (location.hostname === 'localhost' && $('aviso')) { // aviso solo para el dueño, nunca en la web publicada
+  const sp = C.modelos.filter(m => m.precio == null).length, st = C.modelos.filter(m => !m.tallas).length;
+  const f = [sp && `precio de ${sp} modelos`, st && `tallas de ${st} modelos`, !C.mayor.length && 'precios por mayor', !C.medidas.length && 'tabla de medidas'].filter(Boolean);
+  $('aviso').textContent = 'Vista previa en tu PC.' + (f.length ? ' Falta: ' + f.join(', ') + '.' : ''); $('aviso').hidden = false;
+}
+}
