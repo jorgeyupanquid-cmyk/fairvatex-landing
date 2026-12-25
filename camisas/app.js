@@ -30,7 +30,7 @@ if ($('rejilla')) {
     filtro = b.dataset.f; pinta();
     if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
   };
-  $('total').textContent = `${C.modelos.length} modelos. Toca una camisa y pídela por WhatsApp.`;
+  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Toca una y pídela por WhatsApp.`;
 
   let act;
   const vista = (src, pie) => {
