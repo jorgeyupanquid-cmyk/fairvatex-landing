@@ -1,8 +1,11 @@
 /* DATOS DEL CATÁLOGO: lo único que hay que editar para cambiar camisas, precios, tallas y medidas.
    Lo que no está escrito aquí, la página no lo inventa: sin precio dice «Precio por WhatsApp».
-   Para poner precio o tallas a un modelo: agregar { precio: 0, tallas: ['16', '17'] } al final de su línea. */
+   Para poner precio a un modelo: agregar { precio: 0 } al final de su línea. */
 window.CATALOGO = {
   whatsapp: '51915081257',
+
+  // Tallas que se pueden elegir, en letras y en número (cuello). Un modelo con otras tallas lleva las suyas: { tallas: { letras: ['M'], numeros: ['16'] } }
+  tallas: { letras: ['S', 'M', 'L', 'XL'], numeros: ['14', '14½', '15', '15½', '16', '16½', '17'] },
 
   // Precio por mayor: desde cuántas unidades y a cuánto cada una. Ejemplo: { desde: 12, precio: 0 }
   mayor: [],

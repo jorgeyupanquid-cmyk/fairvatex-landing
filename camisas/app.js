@@ -32,13 +32,13 @@ if ($('rejilla')) {
   };
   $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Toca una y pídela por WhatsApp.`;
 
-  let act;
+  let act, talla = '';
   const vista = (src, pie) => {
     $('f-img').src = `/camisas/img/${src}.webp`; $('f-img').alt = pie ? `${act.nombre}. ${pie}` : act.nombre; $('f-pie').textContent = pie; $('f-pie').hidden = !pie;
     for (const b of $('f-vistas').children) b.setAttribute('aria-pressed', b.dataset.s === src);
   };
   const enlace = () => {
-    const t = $('f-talla').value, n = Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
+    const t = talla, n = Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
     $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}. ¿Hay stock?`);
   };
   $('rejilla').onclick = e => {
@@ -48,12 +48,19 @@ if ($('rejilla')) {
     $('f-detalle').textContent = `Modelo ${act.id}. ${precio(act)}.`;
     const vs = [[act.id, 'Camisa', ''], ...(act.puesta ? [[act.puesta, 'Puesta', 'Modelo creado por IA']] : [])];
     $('f-vistas').innerHTML = vs.length < 2 ? '' : vs.map(([s, t, p]) => `<button type="button" data-s="${s}" data-p="${p}">${t}</button>`).join('');
-    $('f-talla').innerHTML = '<option value="">No sé mi talla</option>' + (act.tallas || []).map(t => `<option>${t}</option>`).join('');
+    const ts = act.tallas || C.tallas, fila = (tit, l) => l.length ? `<p>${tit}</p><div>${l.map(([x, y]) => `<button type="button" data-t="${x}" aria-pressed="${!x}">${y}</button>`).join('')}</div>` : '';
+    talla = '';
+    $('f-talla').innerHTML = fila('Talla en letras', ts.letras.map(t => [t, t])) + fila('Talla en número (cuello)', ts.numeros.map(t => [t, t])) + fila('¿Tienes dudas?', [['', 'No sé mi talla']]);
     $('f-cant').value = 1;
     vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal();
   };
   $('f-vistas').onclick = e => { const b = e.target.closest('[data-s]'); if (b) vista(b.dataset.s, b.dataset.p); };
-  $('f-talla').onchange = $('f-cant').oninput = enlace;
+  $('f-talla').onclick = e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    talla = b.dataset.t; for (const x of $('f-talla').querySelectorAll('[data-t]')) x.setAttribute('aria-pressed', x === b);
+    enlace();
+  };
+  $('f-cant').oninput = enlace;
   $('f-cerrar').onclick = () => $('ficha').close();
   $('ficha').onclick = e => { if (e.target === $('ficha')) $('ficha').close(); };
   pinta();
@@ -74,8 +81,8 @@ for (const a of document.querySelectorAll('[data-wa]')) { a.href = wa(textos[a.d
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) gtag('event', 'contacto_whatsapp', { origen: a.dataset.wa || a.id, video: v || 'directo' }); });
 
 if (location.hostname === 'localhost' && $('aviso')) { // aviso solo para el dueño, nunca en la web publicada
-  const sp = C.modelos.filter(m => m.precio == null).length, st = C.modelos.filter(m => !m.tallas).length;
-  const f = [sp && `precio de ${sp} modelos`, st && `tallas de ${st} modelos`, !C.mayor.length && 'precios por mayor', !C.medidas.length && 'tabla de medidas'].filter(Boolean);
+  const sp = C.modelos.filter(m => m.precio == null).length;
+  const f = [sp && `precio de ${sp} modelos`, !C.mayor.length && 'precios por mayor', !C.medidas.length && 'tabla de medidas'].filter(Boolean);
   $('aviso').textContent = 'Vista previa en tu PC.' + (f.length ? ' Falta: ' + f.join(', ') + '.' : ''); $('aviso').hidden = false;
 }
 }
