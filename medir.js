@@ -3,7 +3,7 @@
 // Enlaces: ?v=fb03 = video 03 en Facebook; ?v=tt = perfil de TikTok. Redes: tt, fb, ig, yt.
 // Para no contarte a ti: abre una vez fairvatex.com/?medir=no en cada equipo (?medir=si lo deshace).
 window.medir = (() => {
-  const ID = '';
+  const ID = 'G-B7KWTHGK3B';
   const REDES = { tt: 'TikTok', fb: 'Facebook', ig: 'Instagram', yt: 'YouTube' };
   const lee = (c, k) => { try { return window[c].getItem(k) || ''; } catch { return ''; } };
   const pon = (c, k, x) => { try { window[c].setItem(k, x); } catch { /* navegación privada */ } };
