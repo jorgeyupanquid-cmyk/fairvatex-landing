@@ -4,8 +4,8 @@
 window.CATALOGO = {
   whatsapp: '51915081257',
 
-  // Tallas que se pueden elegir, en letras y en número (cuello). Un modelo con otras tallas lleva las suyas: { tallas: { letras: ['M'], numeros: ['16'] } }
-  tallas: { letras: ['S', 'M', 'L', 'XL'], numeros: ['14', '14½', '15', '15½', '16', '16½', '17'] },
+  // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
+  tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
 
   // Precio por mayor: desde cuántas unidades y a cuánto cada una. Ejemplo: { desde: 12, precio: 0 }
   mayor: [],

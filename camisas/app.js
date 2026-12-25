@@ -48,9 +48,10 @@ if ($('rejilla')) {
     $('f-detalle').textContent = `Modelo ${act.id}. ${precio(act)}.`;
     const vs = [[act.id, 'Camisa', ''], ...(act.puesta ? [[act.puesta, 'Puesta', 'Modelo creado por IA']] : [])];
     $('f-vistas').innerHTML = vs.length < 2 ? '' : vs.map(([s, t, p]) => `<button type="button" data-s="${s}" data-p="${p}">${t}</button>`).join('');
-    const ts = act.tallas || C.tallas, fila = (tit, l) => l.length ? `<p>${tit}</p><div>${l.map(([x, y]) => `<button type="button" data-t="${x}" aria-pressed="${!x}">${y}</button>`).join('')}</div>` : '';
+    const op = (v, t) => `<button type="button" data-t="${v}" aria-pressed="${!v}">${t}</button>`;
     talla = '';
-    $('f-talla').innerHTML = fila('Talla en letras', ts.letras.map(t => [t, t])) + fila('Talla en número (cuello)', ts.numeros.map(t => [t, t])) + fila('¿Tienes dudas?', [['', 'No sé mi talla']]);
+    $('f-talla').innerHTML = '<p>Elige tu talla, en letra o en número de cuello</p>' + (act.tallas || C.tallas).map(([l, ns]) =>
+      `<div>${op(`${l} (${ns.join(' a ')})`, `<b>${l}</b>`)}<span>=</span>${ns.map(n => op(`${n} (${l})`, n)).join('')}</div>`).join('') + `<div>${op('', 'No sé mi talla')}</div>`;
     $('f-cant').value = 1;
     vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal();
   };
