@@ -35,7 +35,7 @@ window.CATALOGO = {
     ['64', 'Lavanda y verde a cuadros grandes, manga corta', 'lila', 'cuadros', { manga: 'corta' }],
     ['54', 'Marrón a rayas', 'marron', 'rayas'],
     ['01', 'Celeste claro, manga corta', 'celeste', 'lisa', { manga: 'corta' }],
-    ['73', 'Blanca, cuello con botones', 'blanco', 'lisa'],
+    ['73', 'Blanca, cuello con botones, manga corta', 'blanco', 'lisa', { manga: 'corta' }],
     ['51', 'Azul noche, cuello blanco', 'oscuro', 'cuello'],
     ['44', 'Blanca a rayas grises', 'gris', 'rayas'],
     ['77', 'Azul a rayas celestes, manga corta', 'azul', 'rayas', { manga: 'corta' }],
@@ -66,7 +66,7 @@ window.CATALOGO = {
     ['33', 'Melón a rayas finas', 'rojo', 'rayas'],
     ['30', 'Turquesa', 'verde', 'lisa'],
     ['71', 'Rosado claro, botones ocultos', 'rosado', 'lisa'],
-    ['02', 'Gris perla, cuello con botones', 'gris', 'lisa'],
+    ['02', 'Gris perla, cuello con botones, manga corta', 'gris', 'lisa', { manga: 'corta' }],
     ['23', 'Turquesa a rayas, cuello blanco', 'verde', 'cuello'],
     ['75', 'Gris verdoso, cuello con botones, manga corta', 'gris', 'lisa', { manga: 'corta' }],
     ['10', 'Azul lavanda, tela diagonal', 'lila', 'lisa'],
@@ -85,12 +85,12 @@ window.CATALOGO = {
     ['32', 'Lavanda a rayas finas', 'lila', 'rayas'],
     ['67', 'Gris claro jaspeada', 'gris', 'lisa'],
     ['14', 'Palo de rosa', 'marron', 'lisa'],
-    ['36', 'Verde agua, cuello redondo', 'verde', 'lisa'],
+    ['36', 'Verde agua, cuello redondo, manga corta', 'verde', 'lisa', { manga: 'corta' }],
     ['09', 'Lila pálido, tela diagonal', 'lila', 'lisa'],
     ['21', 'Blanco hueso', 'blanco', 'lisa'],
     ['07', 'Rosado lila, tela diagonal', 'rosado', 'lisa'],
     ['46', 'Crema', 'blanco', 'lisa'],
     ['39', 'Rosado bebé', 'rosado', 'lisa'],
-    ['28', 'Blanca, tela fina', 'blanco', 'lisa']
+    ['28', 'Blanca, tela fina, manga corta', 'blanco', 'lisa', { manga: 'corta' }]
   ].map(([id, nombre, color, tipo, mas]) => ({ id, nombre, color, tipo, ...mas }))
 };
