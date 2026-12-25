@@ -10,7 +10,7 @@ window.CATALOGO = {
   // Medidas en cm de la camisa extendida. Ejemplo: { talla: '16', cuello: 0, pecho: 0, largo: 0, manga: 0 }
   medidas: [],
 
-  // [número de modelo, nombre, color, tipo, extras]. El número es también el nombre de sus fotos: img/57.webp y img/real-57.webp
+  // [número de modelo, nombre, color, tipo, extras]. El número es también el nombre de su foto: img/57.webp
   modelos: [
     ['57', 'Blanca clásica', 'blanco', 'lisa'],
     ['48', 'Celeste a rayas finas', 'celeste', 'rayas', { puesta: 'modelo-celeste' }],

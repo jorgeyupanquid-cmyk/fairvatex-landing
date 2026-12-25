@@ -46,8 +46,8 @@ if ($('rejilla')) {
     act = C.modelos.find(m => m.id === b.dataset.m);
     $('f-nombre').textContent = act.nombre;
     $('f-detalle').textContent = `Modelo ${act.id}. ${precio(act)}.`;
-    const vs = [[act.id, 'Camisa', 'Imagen referencial'], ...(act.puesta ? [[act.puesta, 'Puesta', 'Imagen referencial con modelo creado por IA']] : []), ['real-' + act.id, 'Foto real', 'Foto real, en su empaque de tienda']];
-    $('f-vistas').innerHTML = vs.map(([s, t, p]) => `<button type="button" data-s="${s}" data-p="${p}">${t}</button>`).join('');
+    const vs = [[act.id, 'Camisa', 'Imagen referencial'], ...(act.puesta ? [[act.puesta, 'Puesta', 'Imagen referencial con modelo creado por IA']] : [])];
+    $('f-vistas').innerHTML = vs.length < 2 ? '' : vs.map(([s, t, p]) => `<button type="button" data-s="${s}" data-p="${p}">${t}</button>`).join('');
     $('f-talla').innerHTML = '<option value="">No sé mi talla</option>' + (act.tallas || []).map(t => `<option>${t}</option>`).join('');
     $('f-cant').value = 1;
     vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal();
