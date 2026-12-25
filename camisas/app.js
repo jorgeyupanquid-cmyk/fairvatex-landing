@@ -1,10 +1,7 @@
 {
 const C = window.CATALOGO, $ = id => document.getElementById(id);
 const soles = n => 'S/ ' + n.toFixed(2).replace(/\.00$/, '');
-// ?v=03 en el enlace del video: el número llega escrito en el chat y se sabe qué video vendió. Se conserva al cambiar de página.
-let v = (new URLSearchParams(location.search).get('v') || '').replace(/[^\w-]/g, '').slice(0, 20);
-try { if (v) sessionStorage.setItem('v', v); else v = sessionStorage.getItem('v') || ''; } catch { /* navegación privada */ }
-const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t + (v ? ` (video ${v})` : ''))}`;
+const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t + medir.origen)}`;
 const tabla = (cab, filas) => `<table><thead><tr>${cab.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(d => `<td>${d}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
 // ---------- Catálogo (solo en la portada)
@@ -37,8 +34,9 @@ if ($('rejilla')) {
     $('f-img').src = `/camisas/img/${src}.webp`; $('f-img').alt = pie ? `${act.nombre}. ${pie}` : act.nombre; $('f-pie').textContent = pie; $('f-pie').hidden = !pie;
     for (const b of $('f-vistas').children) b.setAttribute('aria-pressed', b.dataset.s === src);
   };
+  const cuantas = () => Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
   const enlace = () => {
-    const t = talla, n = Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
+    const t = talla, n = cuantas();
     $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}. ¿Hay stock?`);
   };
   $('rejilla').onclick = e => {
@@ -53,7 +51,7 @@ if ($('rejilla')) {
     $('f-talla').innerHTML = '<p>Elige tu talla, en letra o en número de cuello</p>' + (act.tallas || C.tallas).map(([l, ns]) =>
       `<div>${op(`${l} (${ns.join(' a ')})`, `<b>${l}</b>`)}<span>=</span>${ns.map(n => op(`${n} (${l})`, n)).join('')}</div>`).join('') + `<div>${op('', 'No sé mi talla')}</div>`;
     $('f-cant').value = 1;
-    vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal();
+    vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal(); medir.abre(act);
   };
   $('f-vistas').onclick = e => { const b = e.target.closest('[data-s]'); if (b) vista(b.dataset.s, b.dataset.p); };
   $('f-talla').onclick = e => {
@@ -62,6 +60,7 @@ if ($('rejilla')) {
     enlace();
   };
   $('f-cant').oninput = enlace;
+  $('f-pedir').addEventListener('click', () => medir.pide(act, talla, cuantas()));
   $('f-cerrar').onclick = () => $('ficha').close();
   $('ficha').onclick = e => { if (e.target === $('ficha')) $('ficha').close(); };
   pinta();
@@ -79,7 +78,7 @@ const textos = {
   general: 'Hola, vengo de la página de camisas.'
 };
 for (const a of document.querySelectorAll('[data-wa]')) { a.href = wa(textos[a.dataset.wa]); a.target = '_blank'; a.rel = 'noopener'; }
-document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) gtag('event', 'contacto_whatsapp', { origen: a.dataset.wa || a.id, video: v || 'directo' }); });
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a) gtag('event', 'contacto_whatsapp', { origen: a.dataset.wa || a.id, video: medir.v || 'directo' }); });
 
 if (location.hostname === 'localhost' && $('aviso')) { // aviso solo para el dueño, nunca en la web publicada
   const sp = C.modelos.filter(m => m.precio == null).length;
