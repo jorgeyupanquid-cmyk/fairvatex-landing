@@ -2,7 +2,7 @@
    Lo que no está escrito aquí, la página no lo inventa: sin precio dice «Precio por WhatsApp».
    Para poner precio a un modelo: agregar { precio: 0 } al final de su línea. */
 window.CATALOGO = {
-  whatsapp: '51915081257',
+  whatsapp: '51938635131',
 
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
