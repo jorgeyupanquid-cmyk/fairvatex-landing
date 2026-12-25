@@ -8,7 +8,7 @@ const tabla = (cab, filas) => `<table><thead><tr>${cab.map(t => `<th>${t}</th>`)
 if ($('rejilla')) {
   const precio = m => m.precio == null ? 'Precio por WhatsApp' : soles(m.precio);
   const filtros = [
-    ['todas', 'Todas'], ['tipo:lisa', 'Lisas'], ['tipo:rayas', 'A rayas'], ['tipo:cuello', 'Cuello blanco'],
+    ['todas', 'Todas'], ['tipo:lisa', 'Lisas'], ['tipo:rayas', 'A rayas'], ['tipo:cuadros', 'A cuadros'], ['tipo:cuello', 'Cuello blanco'], ['manga:corta', 'Manga corta'],
     ['color:blanco', 'Blancas', '#fff'], ['color:celeste', 'Celestes', '#8fc1ea'], ['color:azul', 'Azules', '#26407a'],
     ['color:oscuro', 'Oscuras', '#26242c'], ['color:gris', 'Grises', '#a3a6ad'], ['color:lila', 'Lilas', '#b3a5de'],
     ['color:rosado', 'Rosadas', '#ee9db6'], ['color:rojo', 'Guinda y coral', '#a02a3f'], ['color:verde', 'Verdes y turquesas', '#4db8b0'],
