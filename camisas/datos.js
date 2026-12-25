@@ -13,7 +13,7 @@ window.CATALOGO = {
   // [número de modelo, nombre, color, tipo, extras]. El número es también el nombre de su foto: img/57.webp
   modelos: [
     ['57', 'Blanca clásica', 'blanco', 'lisa'],
-    ['48', 'Celeste a rayas finas', 'celeste', 'rayas', { puesta: 'modelo-celeste' }],
+    ['48', 'Celeste a rayas finas', 'celeste', 'rayas'],
     ['34', 'Azul marino', 'azul', 'lisa'],
     ['29', 'Celeste, cuello blanco', 'celeste', 'cuello'],
     ['35', 'Guinda', 'rojo', 'lisa'],
