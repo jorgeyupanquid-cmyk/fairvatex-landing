@@ -27,7 +27,7 @@ if ($('rejilla')) {
     filtro = b.dataset.f; pinta();
     if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
   };
-  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. A rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`;
+  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`.replace(/S\/ /g, 'S/\u00a0');
 
   let act, talla = '';
   const vista = (src, pie) => {

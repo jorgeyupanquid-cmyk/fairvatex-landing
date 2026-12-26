@@ -7,8 +7,8 @@ window.CATALOGO = {
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
 
-  // Precio por unidad en soles, según el tipo: un solo color, y rayas o diseños (dicho por el dueño el 26-12-2026)
-  precios: { lisa: 30, rayas: 40, cuadros: 40, cuello: 40 },
+  // Precio por unidad en soles, según el tipo: un solo color, y oxford, rayas o diseños (dicho por el dueño el 26-12-2026)
+  precios: { lisa: 30, rayas: 40, cuadros: 40, cuello: 40, oxford: 40 },
 
   // Precio por mayor: desde cuántas unidades y a cuánto cada una. Ejemplo: { desde: 12, precio: 0 }
   mayor: [],
@@ -26,8 +26,8 @@ window.CATALOGO = {
     ['69', 'Turquesa claro, cuello blanco', 'verde', 'cuello'],
     ['35', 'Guinda', 'rojo', 'lisa'],
     ['49', 'Azul a rayas blancas', 'azul', 'rayas'],
-    ['76', 'Azul acero jaspeada', 'azul', 'lisa'],
-    ['03', 'Gris jaspeada', 'gris', 'lisa'],
+    ['76', 'Azul acero oxford', 'azul', 'lisa', { tela: 'oxford' }],
+    ['03', 'Gris oxford', 'gris', 'lisa', { tela: 'oxford' }],
     ['22', 'Rosada a rayas, cuello blanco', 'rosado', 'cuello'],
     ['60', 'Blanca a cuadros guinda y azul, manga corta', 'blanco', 'cuadros', { manga: 'corta' }],
     ['37', 'Celeste a rayas azules', 'celeste', 'rayas'],
@@ -38,19 +38,19 @@ window.CATALOGO = {
     ['64', 'Lavanda y verde a cuadros grandes, manga corta', 'lila', 'cuadros', { manga: 'corta' }],
     ['54', 'Marrón a rayas', 'marron', 'rayas'],
     ['01', 'Celeste claro, manga corta', 'celeste', 'lisa', { manga: 'corta' }],
-    ['73', 'Blanca, cuello con botones, manga corta', 'blanco', 'lisa', { manga: 'corta' }],
+    ['73', 'Blanca oxford, cuello con botones, manga corta', 'blanco', 'lisa', { manga: 'corta', tela: 'oxford' }],
     ['51', 'Azul noche, cuello blanco', 'oscuro', 'cuello'],
     ['44', 'Blanca a rayas grises', 'gris', 'rayas'],
     ['77', 'Azul a rayas celestes, manga corta', 'azul', 'rayas', { manga: 'corta' }],
     ['11', 'Coral', 'rojo', 'lisa'],
     ['08', 'Verde menta', 'verde', 'lisa'],
-    ['68', 'Melocotón, cuello con botones, manga corta', 'rojo', 'lisa', { manga: 'corta' }],
+    ['68', 'Melocotón oxford, cuello con botones, manga corta', 'rojo', 'lisa', { manga: 'corta', tela: 'oxford' }],
     ['50', 'A rayas de colores', 'rojo', 'rayas'],
     ['41', 'Blanca lisa', 'blanco', 'lisa'],
     ['58', 'Gris oscuro a cuadros, manga corta', 'gris', 'cuadros', { manga: 'corta' }],
     ['47', 'Celeste a rayas oscuras', 'celeste', 'rayas'],
     ['16', 'Azul noche', 'azul', 'lisa'],
-    ['70', 'Celeste jaspeada', 'celeste', 'lisa'],
+    ['70', 'Celeste oxford', 'celeste', 'lisa', { tela: 'oxford' }],
     ['25', 'Rosada, cuello blanco', 'rosado', 'cuello'],
     ['56', 'Vino a rayas', 'rojo', 'rayas'],
     ['79', 'Blanca a rayas de colores, manga corta', 'blanco', 'rayas', { manga: 'corta' }],
@@ -59,7 +59,7 @@ window.CATALOGO = {
     ['62', 'Beige y azul a cuadros, manga corta', 'azul', 'cuadros', { manga: 'corta' }],
     ['27', 'Beige', 'marron', 'lisa'],
     ['45', 'Verde a rayas blancas', 'verde', 'rayas'],
-    ['66', 'Lila jaspeada, cuello con botones, manga corta', 'lila', 'lisa', { manga: 'corta' }],
+    ['66', 'Lila oxford, cuello con botones, manga corta', 'lila', 'lisa', { manga: 'corta', tela: 'oxford' }],
     ['13', 'Rosada', 'rosado', 'lisa'],
     ['24', 'Lavanda, cuello blanco', 'lila', 'cuello'],
     ['59', 'Gris a rayitas finas', 'gris', 'rayas'],
@@ -71,21 +71,21 @@ window.CATALOGO = {
     ['71', 'Rosado claro, botones ocultos', 'rosado', 'lisa'],
     ['02', 'Gris perla, cuello con botones, manga corta', 'gris', 'lisa', { manga: 'corta' }],
     ['23', 'Turquesa a rayas, cuello blanco', 'verde', 'cuello'],
-    ['75', 'Gris verdoso, cuello con botones, manga corta', 'gris', 'lisa', { manga: 'corta' }],
+    ['75', 'Gris verdoso oxford, cuello con botones, manga corta', 'gris', 'lisa', { manga: 'corta', tela: 'oxford' }],
     ['10', 'Azul lavanda, tela diagonal', 'lila', 'lisa'],
     ['80', 'Blanca a rayitas negras y grises', 'gris', 'rayas'],
     ['04', 'Rosado fuerte', 'rosado', 'lisa'],
     ['40', 'Turquesa claro a rayas finas', 'verde', 'rayas'],
-    ['72', 'Celeste, cuello con botones, manga corta', 'celeste', 'lisa', { manga: 'corta' }],
+    ['72', 'Celeste oxford, cuello con botones, manga corta', 'celeste', 'lisa', { manga: 'corta', tela: 'oxford' }],
     ['31', 'Marfil', 'blanco', 'lisa'],
     ['42', 'Verde limón', 'verde', 'lisa'],
     ['65', 'Turquesa claro', 'verde', 'lisa'],
     ['52', 'Morado oscuro a rayas', 'oscuro', 'rayas'],
     ['05', 'Celeste turquesa, tela diagonal', 'celeste', 'lisa'],
-    ['74', 'Rosado muy pálido, cuello con botones', 'rosado', 'lisa'],
+    ['74', 'Rosado muy pálido oxford, cuello con botones', 'rosado', 'lisa', { tela: 'oxford' }],
     ['18', 'Rosado pálido', 'rosado', 'lisa'],
     ['32', 'Lavanda a rayas finas', 'lila', 'rayas'],
-    ['67', 'Gris claro jaspeada', 'gris', 'lisa'],
+    ['67', 'Gris claro oxford', 'gris', 'lisa', { tela: 'oxford' }],
     ['14', 'Palo de rosa', 'marron', 'lisa'],
     ['36', 'Verde agua, cuello redondo, manga corta', 'verde', 'lisa', { manga: 'corta' }],
     ['09', 'Lila pálido, tela diagonal', 'lila', 'lisa'],
@@ -96,4 +96,4 @@ window.CATALOGO = {
     ['28', 'Blanca, tela fina, manga corta', 'blanco', 'lisa', { manga: 'corta' }]
   ].map(([id, nombre, color, tipo, mas]) => ({ id, nombre, color, tipo, ...mas }))
 };
-for (const m of window.CATALOGO.modelos) m.precio ??= window.CATALOGO.precios[m.tipo];
+for (const m of window.CATALOGO.modelos) m.precio ??= window.CATALOGO.precios[m.tela || m.tipo];
