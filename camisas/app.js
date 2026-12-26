@@ -19,7 +19,7 @@ if ($('rejilla')) {
   const pinta = () => {
     for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.f === filtro);
     $('rejilla').innerHTML = C.modelos.filter(pasa).map((m, i) =>
-      `<button type="button" data-m="${m.id}"><img src="/camisas/img/${m.id}.webp" alt="" width="640" height="800"${i > 3 ? ' loading="lazy"' : ''}><h2>${m.nombre}</h2><p>Modelo ${m.id}${m.precio == null ? '' : ` · <b>${soles(m.precio)}</b>`}</p></button>`).join('');
+      `<button type="button" data-m="${m.id}"><img src="/camisas/img/${m.id}.webp" alt="Camisa Duvalier ${m.nombre.toLowerCase()}" width="640" height="800"${i > 3 ? ' loading="lazy"' : ''}><h2>${m.nombre}</h2><p>Modelo ${m.id}${m.precio == null ? '' : ` · <b>${soles(m.precio)}</b>`}</p></button>`).join('');
   };
   $('filtros').innerHTML = filtros.map(([k, t, c]) => `<button type="button" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('');
   $('filtros').onclick = e => {

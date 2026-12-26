@@ -7,6 +7,7 @@ window.CATALOGO = {
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
 
+  // Si cambian, cambiar también el título, la descripción y el texto de index.html (es lo que lee Google).
   // Precio por unidad en soles, según el tipo: un solo color, y oxford, rayas o diseños (dicho por el dueño el 26-12-2026)
   precios: { lisa: 30, rayas: 40, cuadros: 40, cuello: 40, oxford: 40 },
 
