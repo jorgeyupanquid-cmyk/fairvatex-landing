@@ -11,8 +11,8 @@ if ($('rejilla')) {
     ['todas', 'Todas'], ['tipo:lisa', 'Lisas'], ['tipo:rayas', 'A rayas'], ['tipo:cuadros', 'A cuadros'], ['tipo:cuello', 'Cuello blanco'], ['manga:corta', 'Manga corta'],
     ['color:blanco', 'Blancas', '#fff'], ['color:celeste', 'Celestes', '#8fc1ea'], ['color:azul', 'Azules', '#26407a'],
     ['color:oscuro', 'Oscuras', '#26242c'], ['color:gris', 'Grises', '#a3a6ad'], ['color:lila', 'Lilas', '#b3a5de'],
-    ['color:rosado', 'Rosadas', '#ee9db6'], ['color:rojo', 'Guinda y coral', '#a02a3f'], ['color:verde', 'Verdes y turquesas', '#4db8b0'],
-    ['color:marron', 'Marrones', '#a5846f']
+    ['color:rosado', 'Rosadas', '#ee9db6'], ['color:rojo', 'Rojas y coral', '#a02a3f'], ['color:verde', 'Verdes y turquesas', '#4db8b0'],
+    ['color:amarillo', 'Amarillas y vainilla', '#f0d396'], ['color:marron', 'Marrones', '#a5846f']
   ];
   let filtro = 'todas';
   const pasa = m => { const [k, x] = filtro.split(':'); return !x || m[k] === x; };
