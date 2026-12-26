@@ -1,11 +1,14 @@
 /* DATOS DEL CATÁLOGO: lo único que hay que editar para cambiar camisas, precios, tallas y medidas.
    Lo que no está escrito aquí, la página no lo inventa: sin precio dice «Precio por WhatsApp».
-   Para poner precio a un modelo: agregar { precio: 0 } al final de su línea. */
+   El precio sale del tipo de camisa (ver «precios»). Un modelo con otro precio lleva el suyo: { precio: 0 } al final de su línea. */
 window.CATALOGO = {
   whatsapp: '51938635131',
 
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
+
+  // Precio por unidad en soles, según el tipo: un solo color, y rayas o diseños (dicho por el dueño el 26-12-2026)
+  precios: { lisa: 30, rayas: 40, cuadros: 40, cuello: 40 },
 
   // Precio por mayor: desde cuántas unidades y a cuánto cada una. Ejemplo: { desde: 12, precio: 0 }
   mayor: [],
@@ -93,3 +96,4 @@ window.CATALOGO = {
     ['28', 'Blanca, tela fina, manga corta', 'blanco', 'lisa', { manga: 'corta' }]
   ].map(([id, nombre, color, tipo, mas]) => ({ id, nombre, color, tipo, ...mas }))
 };
+for (const m of window.CATALOGO.modelos) m.precio ??= window.CATALOGO.precios[m.tipo];

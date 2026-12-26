@@ -33,7 +33,7 @@ button{font-family:inherit}
 .rej img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#eceef0;border-radius:4px}
 .rej h2{font-size:16px;font-weight:700;margin-top:10px;line-height:1.25;letter-spacing:0}
 .rej p{font-size:14px;color:var(--suave)}
-.rej b{color:var(--marca)}
+.rej b{color:var(--marca);font-size:17px}
 
 footer{background:var(--tinta);color:#dbe5ef;font-size:15px}
 footer nav{display:flex;flex-wrap:wrap;gap:0 24px;font-weight:600;margin-bottom:10px}
@@ -47,7 +47,7 @@ dialog::backdrop{background:#0b1a2bcc}
 .fic>figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .fic figcaption{padding:8px 14px;font-size:13px;color:var(--suave)}
 .fic>div{padding:24px;display:flex;flex-direction:column;gap:14px}
-.fic h2{font-size:24px;line-height:1.15;padding-right:44px}
+.fic h2{font-size:24px;line-height:1.15;padding-right:44px}#f-detalle{font-size:18px;font-weight:600}
 .tal p{font-size:14px;font-weight:600;margin:0 0 6px}.tal div{display:flex;align-items:center;gap:8px;margin-bottom:8px}.tal button{min-width:58px;padding:6px 10px}.tal span{color:var(--suave)}
 .vis{display:flex;flex-wrap:wrap;gap:8px}
 .vis button,.tal button,.cer{min-height:44px;border:1px solid var(--linea);background:#fff;border-radius:6px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--tinta);cursor:pointer}

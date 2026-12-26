@@ -6,7 +6,7 @@ const tabla = (cab, filas) => `<table><thead><tr>${cab.map(t => `<th>${t}</th>`)
 
 // ---------- Catálogo (solo en la portada)
 if ($('rejilla')) {
-  const precio = m => m.precio == null ? 'Precio por WhatsApp' : soles(m.precio);
+  const precio = m => m.precio == null ? 'Precio por WhatsApp' : `${soles(m.precio)} por unidad`;
   const filtros = [
     ['todas', 'Todas'], ['tipo:lisa', 'Lisas'], ['tipo:rayas', 'A rayas'], ['tipo:cuadros', 'A cuadros'], ['tipo:cuello', 'Cuello blanco'], ['manga:corta', 'Manga corta'],
     ['color:blanco', 'Blancas', '#fff'], ['color:celeste', 'Celestes', '#8fc1ea'], ['color:azul', 'Azules', '#26407a'],
@@ -27,7 +27,7 @@ if ($('rejilla')) {
     filtro = b.dataset.f; pinta();
     if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
   };
-  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Toca una y pídela por WhatsApp.`;
+  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. A rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`;
 
   let act, talla = '';
   const vista = (src, pie) => {
@@ -36,8 +36,8 @@ if ($('rejilla')) {
   };
   const cuantas = () => Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
   const enlace = () => {
-    const t = talla, n = cuantas();
-    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}. ¿Hay stock?`);
+    const t = talla, n = cuantas(), p = act.precio == null ? '' : ` Precio: ${soles(act.precio)}${n === 1 ? '' : ' cada una'}.`;
+    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}.${p} ¿Hay stock?`);
   };
   $('rejilla').onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
