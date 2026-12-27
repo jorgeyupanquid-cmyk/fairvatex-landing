@@ -22,16 +22,20 @@ window.TELA = (() => {
   // Con la foto original al lado, lo que sigue igual que antes no es camisa nueva: pared rosada, pantalón rojo, cuello.
   const busca = (d, foto) => {
     const igual = new Uint8Array(N);
-    if (foto) { const e = new Float32Array(N); for (let i = 0, j = 0; i < N; i++, j += 4) e[i] = Math.max(Math.abs(d[j] - foto[j]), Math.abs(d[j + 1] - foto[j + 1]), Math.abs(d[j + 2] - foto[j + 2])); const s = suaviza(e, 2); for (let i = 0; i < N; i++) igual[i] = s[i] < 20 ? 1 : 0; }
-    const m = new Uint8Array(N), lab = new Int32Array(N), pila = [];
-    for (let i = 0, j = 0; i < N; i++, j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2]; m[i] = r - g > 26 && b - g > 5 && b > r * .27 && g < r * .6 && !(igual[i] && (b - g < (r - g) * .24 || g > r * .48)) ? 1 : 0; }
+    if (foto) { const e = new Float32Array(N); for (let i = 0, j = 0; i < N; i++, j += 4) e[i] = Math.max(Math.abs(d[j] - foto[j]), Math.abs(d[j + 1] - foto[j + 1]), Math.abs(d[j + 2] - foto[j + 2])); const s = suaviza(e, 2); for (let i = 0; i < N; i++) igual[i] = s[i] < Math.max(8, Math.min(20, d[4 * i] * .16)) ? 1 : 0; }
+    const m = new Uint8Array(N), lab = new Int32Array(N), pila = [], fucsia = i => { const r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2]; return r - g > 26 && b - g > 5 && b > r * .27 && g < r * .6; };
+    // Cuánto tira a fucsia esta tela con la luz de la foto. Con un foco cálido tira menos, y los límites bajan con ella (u).
+    const q50 = []; for (let i = 0; i < N; i += 7) if (!igual[i] && d[4 * i] > 90 && fucsia(i)) q50.push((d[4 * i + 2] - d[4 * i + 1]) / (d[4 * i] - d[4 * i + 1]));
+    const h = q50.sort((a, b) => a - b)[q50.length >> 1] || .36, u = Math.max(.3, Math.min(1, h / .3));
+    for (let i = 0; i < N; i++) { const r = d[4 * i], g = d[4 * i + 1]; m[i] = fucsia(i) && !(igual[i] && (d[4 * i + 2] - g < (r - g) * .24 * u || g > r * .48)) ? 1 : 0; }
     // Pared rosada: sus tonos se parecen a los brillos de la tela, así que no se buscan brillos y solo vale el fucsia pleno.
     const rosa = (e, j) => e[j] - e[j + 1] > 34 && e[j + 2] - e[j + 1] > (e[j] - e[j + 1]) * .18 && e[j + 2] < e[j] - 8 && e[j + 1] > e[j] * .5;
     let pared = 0; if (foto) { let n = 0, z = 0; for (let i = 0; i < N; i += 5) if (!m[i]) { n++; if (rosa(foto, 4 * i)) z++; } pared = z > n * .12; }
     if (pared) for (let i = 0; i < N; i++) if (d[4 * i + 1] > d[4 * i] * .5) m[i] = 0;
-    // Cuánto tira a fucsia esta tela con la luz de la foto; un rojo de al lado (un pantalón) tira mucho menos.
-    const q50 = []; for (let i = 0; i < N; i += 7) if (m[i] && d[4 * i] > 110) q50.push((d[4 * i + 2] - d[4 * i + 1]) / (d[4 * i] - d[4 * i + 1]));
-    const tira = (q50.sort((a, b) => a - b)[q50.length >> 1] || 0) * .66, rojo = i => { const r = d[4 * i], g = d[4 * i + 1]; return r > 130 && d[4 * i + 2] - g < (r - g) * tira; };
+    // Un rojo de al lado (un pantalón) tira a fucsia menos que la tela. Si ya estaba en la foto, cerca de él se es más estricto.
+    const tono = (i, q) => d[4 * i + 2] - d[4 * i + 1] < (d[4 * i] - d[4 * i + 1]) * h * q; let ajeno = 0;
+    if (foto) { const z = new Float32Array(N); let n = 0; for (let i = 0; i < N; i++) { const r = d[4 * i], g = d[4 * i + 1]; if (igual[i] && r > 70 && r - g > 50 && g < r * .45 && tono(i, .8)) { z[i] = 1; n++; } } if (n > N * .002) ajeno = suaviza(z, 26); }
+    const rojo = i => ajeno && ajeno[i] > .01 ? tono(i, .8) : d[4 * i] > 130 && tono(i, .66);
     for (let i = 0; i < N; i++) if (m[i] && rojo(i)) m[i] = 0;
     let c = 0, mayor = 0, cual = 0;
     const vecinos = (p, f) => { const x = p % W; if (x) f(p - 1); if (x < W - 1) f(p + 1); if (p >= W) f(p - W); if (p < N - W) f(p + W); };
@@ -41,23 +45,25 @@ window.TELA = (() => {
       if (n > mayor) { mayor = n; cual = c; }
     }
     if (mayor < N * .06) throw new Error('sin-camisa');
-    const k = new Uint8Array(N), v = new Uint8Array(N); for (let i = 0; i < N; i++) k[i] = lab[i] === cual ? 1 : 0;
-    for (let s = 0; s < N; s++) if (!k[s] && !v[s]) {
+    const k = new Uint8Array(N); for (let i = 0; i < N; i++) k[i] = lab[i] === cual ? 1 : 0;
+    const tapa = () => { const v = new Uint8Array(N); for (let s = 0; s < N; s++) if (!k[s] && !v[s]) {
       const z = [s]; let borde = false; v[s] = 1; pila.push(s);
       while (pila.length) { const p = pila.pop(), x = p % W; if (!x || x === W - 1 || p < W || p >= N - W) borde = true; vecinos(p, q => { if (!k[q] && !v[q]) { v[q] = 1; pila.push(q); if (z.length < 4000) z.push(q); } }); }
       if (borde || z.length > 3500) continue;
       let r = 0, g = 0; for (const p of z) { r += d[4 * p]; g += d[4 * p + 1]; }
       if (z.length < 500 || g < r * .5) for (const p of z) k[p] = 1; // costuras, botones y sombras de la misma camisa
-    }
+    } };
+    tapa();
     // Sombras muy cerradas de la misma tela (axilas, pliegues): rojo oscuro pegado a la camisa. La piel y la madera no son tan rojas.
     let frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
-    for (let n = 0; n < 40 && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1]; if (!k[q] && !igual[q] && !rojo(q) && r - g > 24 && g < r * .42) { k[q] = 1; sig.push(q); } }); frente = sig; }
+    for (let n = 0; n < 40 && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1]; if (!k[q] && !igual[q] && !rojo(q) && r - g > 10 && g < r * .42 && (g < r * .3 || d[4 * q + 2] - g > (g - r) * .06)) { k[q] = 1; sig.push(q); } }); frente = sig; }
     // Brillos claros de la tela (el filo de un puño): rosado que tira a fucsia. La piel tira a naranja.
     frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
-    for (let n = 0; n < (pared ? 0 : 14) && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && !igual[q] && r - g > 34 && b - g > (r - g) * .3 && b < r - 8) { k[q] = 1; sig.push(q); } }); frente = sig; }
+    for (let n = 0; n < (pared ? 0 : 60) && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && !igual[q] && (n < 14 && r - g > 34 && b - g > (r - g) * .3 * u && b < r - 8 || r - g > 20 && r - g > r * .46 && g > r * .3 && b - g > (r - g) * (h * .5 - .08))) { k[q] = 1; sig.push(q); } }); frente = sig; }
     // Puntas sueltas del mismo tono, oscuras o apagadas, pegadas al borde.
     frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
-    for (let n = 0; n < (pared ? 0 : 6) && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && !igual[q] && r - g > 16 && b - g > (r - g) * .25 && g < r * .78) { k[q] = 1; sig.push(q); } }); frente = sig; }
+    for (let n = 0; n < (pared ? 0 : 6) && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && !igual[q] && r - g > 16 && b - g > (r - g) * .25 * u && g < r * .78) { k[q] = 1; sig.push(q); } }); frente = sig; }
+    tapa(); const liso = suaviza(Float32Array.from(k), 2); for (let i = 0; i < N; i++) k[i] = liso[i] > .5 ? 1 : 0; // borde parejo, sin dientes
     k.pared = pared; return k;
   };
 
@@ -114,11 +120,23 @@ window.TELA = (() => {
     const base = repone(foto, recta, nucleo), d = new Uint8ClampedArray(base.data);
     // El fucsia se refleja en la piel y la pared de al lado: se quita ese tinte, salvo que ya estuviera en la foto.
     const lado = crece(nucleo, 14), fuc = (e, i) => Math.max(0, Math.min(e[i] - e[i + 1], e[i + 2] - e[i + 1]));
-    for (let i = 0, j = 0; i < N; i++, j += 4) if (lado[i] && !nucleo[i]) { const e = nucleo.pared ? 0 : Math.max(0, fuc(d, j) - fuc(foto.data, j)); if (e) { d[j] -= e; d[j + 2] -= e; } }
+    for (let i = 0, j = 0; i < N; i++, j += 4) if (lado[i] && !nucleo[i]) { // con pared rosada, solo en barba, pelo y otras cosas sin color
+      const q = foto.data, e = nucleo.pared && Math.max(q[j], q[j + 1], q[j + 2]) - Math.min(q[j], q[j + 1], q[j + 2]) > 34 ? 0 : Math.max(0, fuc(d, j) - fuc(q, j));
+      if (e) { d[j] -= e; d[j + 2] -= e; } }
+    // También se quita el filo rojizo: junto a la camisa, la piel y la pared no pueden ser más rojas que un poco más allá.
+    if (!nucleo.pared) {
+      const a = foto.data, cambia = j => Math.max(Math.abs(d[j] - a[j]), Math.abs(d[j + 1] - a[j + 1]), Math.abs(d[j + 2] - a[j + 2])), anillo = crece(nucleo, 16), ancho = crece(anillo, 40);
+      for (let i = 0; i < N; i++) if (ancho[i] && !anillo[i] && cambia(4 * i) > 26) anillo[i] = 1; // la piel que antes tapaba la otra ropa
+      const lejos = crece(ancho, 14), M = Float32Array.from(lejos, (v, i) => v && !anillo[i] ? 1 : 0), p = suaviza(M, 28), C = [0, 1, 2].map(q => suaviza(M.map((v, i) => v * d[4 * i + q]), 28));
+      for (let i = 0, j = 0; i < N; i++, j += 4) if (anillo[i] && !nucleo[i] && p[i] > .002 && cambia(j) > 12) {
+        const c = C.map(x => x[i] / p[i]), L = luz(d, j) / (.3 * c[0] + .59 * c[1] + .11 * c[2] + 1), piel = a[j] > 60 && a[j + 1] > a[j] * .5 && a[j + 1] < a[j] * .82 && a[j + 2] < a[j + 1], suyo = piel ? (a[j] - a[j + 1]) / luz(a, j) * luz(d, j) * 1.12 : 1e9, e = d[j] - d[j + 1] - Math.max(6, Math.min((c[0] - c[1]) * L * 1.04, suyo));
+        if (e > 0) { d[j] -= e * .66; d[j + 1] += e * .34; const z = d[j + 2] - d[j + 1] - Math.max(0, (c[2] - c[1]) * L); if (z > 0) d[j + 2] -= z; }
+      }
+    }
     const inv = m => m.map(x => x ? 0 : 1), dentro = inv(crece(inv(nucleo), 2)), fuera = inv(crece(nucleo, 4)), cerca = crece(nucleo, 3), centro = inv(crece(inv(nucleo), 1));
     // Color de la tela y del fondo a cada lado del borde: con los dos se sabe cuánta camisa hay en cada punto y no queda filo rojizo.
     const color = m => { const p = suaviza(Float32Array.from(m), 7), c = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) if (m[i]) e[i] = d[4 * i + q]; return suaviza(e, 7); }); return (i, q) => p[i] > .004 ? c[q][i] / p[i] : -1; };
-    const F = color(dentro), B = color(fuera), lu = [], can = [[], [], []];
+    const F = color(dentro), B = color(fuera), cubre = suaviza(Float32Array.from(nucleo), 2), lu = [], can = [[], [], []];
     for (let i = 0; i < N; i += 5) if (dentro[i]) { lu.push(luz(d, 4 * i)); for (let c = 0; c < 3; c++) can[c].push(d[4 * i + c]); }
     const med = a => a.sort((x, y) => x - y)[a.length * .55 | 0], ref = med(lu), v = can.map(med);
     const sombra = new Uint8Array(N), alfa = new Uint8Array(N), fondo = new ImageData(new Uint8ClampedArray(d), W, H), z = fondo.data;
@@ -127,7 +145,8 @@ window.TELA = (() => {
       if (!centro[i]) {
         const f = [0, 1, 2].map(q => F(i, q)), b = [0, 1, 2].map(q => B(i, q));
         if (f[0] < 0 || b[0] < 0) a = nucleo[i] ? 1 : 0;
-        else { let x = 0, y = 0; for (let q = 0; q < 3; q++) { x += (d[4 * i + q] - b[q]) * (f[q] - b[q]); y += (f[q] - b[q]) ** 2; } a = y ? Math.max(0, Math.min(1, x / y)) : 1; if (nucleo[i]) a = Math.max(a, .6); if (a < .08) a = 0; if (a) { s = Math.min(s, luz(f, 0) / ref); for (let q = 0; q < 3; q++) z[4 * i + q] = b[q]; } }
+        else { let x = 0, y = 0; for (let q = 0; q < 3; q++) { x += (d[4 * i + q] - b[q]) * (f[q] - b[q]); y += (f[q] - b[q]) ** 2; } a = y ? Math.max(0, Math.min(1, x / y)) : 1; if (nucleo[i]) a = Math.max(a, .6); else a = Math.min(a, cubre[i] * 1.9); if (a < .08) a = 0; if (a) { const t = luz(f, 0) / ref; s = Math.min(t, Math.max(s, t * .85)); // en el borde el punto ya viene mezclado con lo de atrás: manda la tela
+          for (let q = 0; q < 3; q++) z[4 * i + q] = b[q]; } }
       }
       sombra[i] = Math.min(255, s * 120); alfa[i] = a * 255;
     }
