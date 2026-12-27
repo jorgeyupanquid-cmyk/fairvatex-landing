@@ -45,3 +45,19 @@
  .ver h2{min-height:0;padding:0;font-size:20px}#p-tira{flex-wrap:nowrap;overflow:auto hidden;max-height:none;margin:0 -16px;padding:0 16px}
  #probador .cer{background:#fffffff0}.pr{padding:18px 16px}
 }
+
+/* Apartado de la portada */
+.invita{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,24vw,300px);margin-top:18px;background:var(--marca);color:#fff;border-radius:8px;overflow:hidden}
+.invita>div:first-child{align-self:center;padding:clamp(18px,3.4vw,48px)}
+.invita h2{font-size:clamp(22px,3vw,36px);line-height:1.12;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.invita p{margin-top:10px;font-size:clamp(15px,1.5vw,18px)}
+.invita .bt{margin-top:18px;background:#fff;color:var(--marca)}.invita .bt:hover{background:var(--celeste)}
+.invita #i-nota{font-size:14px;font-weight:600}
+.muestra{position:relative;aspect-ratio:4/5;min-height:100%;overflow:hidden;background:#eceef0}
+.muestra img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.muestra .de,.muestra .a{visibility:visible}.muestra .a{z-index:1}
+.muestra b{position:absolute;z-index:2;top:0;bottom:0;left:100%;width:3px;background:#fff}
+.pasa .a{animation:descubre .9s cubic-bezier(.4,0,.2,1) both}.pasa b{animation:raya .9s cubic-bezier(.4,0,.2,1) both}
+@keyframes descubre{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes raya{from{left:100%}to{left:-3px}}
+@media(max-width:680px){.invita{grid-template-columns:minmax(0,1fr) 40%;margin-top:14px}.invita>div:first-child{padding:16px 14px}.invita .bt{padding:10px 14px;margin-top:14px;font-size:15px}}

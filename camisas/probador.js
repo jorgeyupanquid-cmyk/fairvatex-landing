@@ -44,6 +44,9 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="probador" aria-labell
 </section></dialog>`);
 $('f-pedir').insertAdjacentHTML('beforebegin', '<button class="bt sec" id="f-probar" type="button">Pruébatela con tu foto</button>');
 
+// Apartado de la portada: una muestra que cambia de camisa sola, como se desliza en el probador.
+document.querySelector('.tit')?.insertAdjacentHTML('afterend', `<section class="invita" aria-labelledby="i-tit"><div><h2 id="i-tit">Mírate con la camisa puesta</h2><p>Sube tu foto y desliza entre los ${C.modelos.length} modelos.</p><button class="bt" id="i-abre" type="button">Probarme una camisa</button><p id="i-nota" hidden>Ahora está descansando. Vuelve en un rato.</p></div><div class="muestra" aria-hidden="true">${['34', '63', '90', '48', '30'].map(id => `<img src="${foto(id)}" width="400" height="500" alt="">`).join('')}<b></b></div></section>`);
+
 // Primero las que salen al instante, después las que se piden una por una.
 const facil = m => m.id === BASE || window.COLORES[m.id];
 const M = [...C.modelos.filter(facil), ...C.modelos.filter(m => !facil(m))], lugar = id => M.findIndex(m => m.id === id);
@@ -61,6 +64,14 @@ const atiende = async () => { // se pregunta antes de pedirle la foto
   try { si = (await (await fetch(C.probador + '/estado', { signal: AbortSignal.timeout(8000) })).json()).abierto; } catch { /* sin respuesta: cerrado */ }
   $('p-elige').disabled = !si; if (!$('p-1').hidden) avisa(1, si ? '' : 'El probador está descansando en este momento. Intenta más tarde o pide tu camisa por WhatsApp.');
 };
+if ($('i-abre')) {
+  $('i-abre').onclick = () => abre('57');
+  const caja = document.querySelector('.muestra'), F = [...caja.querySelectorAll('img')]; let n = 0, giro;
+  const gira = () => { const de = F[n], a = F[n = (n + 1) % F.length]; for (const f of F) f.className = f === de ? 'de' : ''; caja.classList.remove('pasa'); void caja.offsetWidth; a.className = 'a'; caja.classList.add('pasa'); };
+  F[0].className = 'de';
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) new IntersectionObserver(([e]) => { clearInterval(giro); if (e.isIntersecting) giro = setInterval(gira, 2600); }).observe(caja); // solo se mueve si se ve
+  if (C.probador !== 'demo') fetch(C.probador + '/estado').then(r => r.json()).then(e => { $('i-nota').hidden = e.abierto || e.espera > 0; }).catch(() => { $('i-nota').hidden = false; });
+}
 const cierra = () => { para(); $('probador').close(); };
 const para = () => { turno++; control?.abort(); clearInterval(reloj); };
 

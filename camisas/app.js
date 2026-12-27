@@ -49,7 +49,7 @@ if ($('rejilla')) {
     const op = (v, t) => `<button type="button" data-t="${v}" aria-pressed="${!v}">${t}</button>`;
     talla = '';
     $('f-talla').innerHTML = '<p>Elige tu talla, en letra o en número de cuello</p>' + (act.tallas || C.tallas).map(([l, ns]) =>
-      `<div>${op(`${l} (${ns.join(' a ')})`, `<b>${l}</b>`)}<span>=</span>${ns.map(n => op(`${n} (${l})`, n)).join('')}</div>`).join('') + `<div>${op('', 'No sé mi talla')}</div>`;
+      `<div>${op(`${l} (${ns.join(' a ')})`, `<b>${l}</b>`)}<span>=</span>${ns.map(n => op(`${n} (${l})`, n)).join('')}</div>`).join('') + `<div>${op('', 'No sé mi talla')}</div><div class="mide" id="f-mide" hidden><label for="f-cm">Abre una camisa que te quede bien y mide el cuello, del centro del botón al centro del ojal<span><input id="f-cm" type="number" inputmode="decimal" min="30" max="55" step="0.5" placeholder="39"> cm</span></label><p id="f-tu" role="status"></p></div>`;
     $('f-cant').value = 1;
     vista(vs[0][0], vs[0][2]); enlace(); $('ficha').showModal(); medir.abre(act);
   };
@@ -57,6 +57,15 @@ if ($('rejilla')) {
   $('f-talla').onclick = e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     talla = b.dataset.t; for (const x of $('f-talla').querySelectorAll('[data-t]')) x.setAttribute('aria-pressed', x === b);
+    $('f-mide').hidden = !!talla; if (talla) { $('f-cm').value = ''; $('f-tu').textContent = ''; } else $('f-cm').focus();
+    enlace();
+  };
+  // El número de cuello es el contorno en pulgadas (15½ = 39,4 cm): se busca el más cercano.
+  $('f-talla').oninput = e => {
+    if (e.target.id !== 'f-cm') return; const cm = parseFloat($('f-cm').value.replace(',', '.')), T = (act.tallas || C.tallas).flatMap(([l, ns]) => ns.map(n => [l, n, (parseFloat(n) + (n.includes('½') ? .5 : 0)) * 2.54]));
+    talla = ''; let t = '';
+    if (cm >= 25) { const [l, n, m] = T.reduce((a, b) => Math.abs(b[2] - cm) < Math.abs(a[2] - cm) ? b : a); if (Math.abs(m - cm) <= .8) { talla = `${n} (${l})`; t = `Tu talla es ${l}, cuello ${n}.`; } else t = 'No tenemos esa medida en la web. Escríbenos y te ayudamos.'; }
+    $('f-tu').textContent = t; for (const x of $('f-talla').querySelectorAll('[data-t]')) x.setAttribute('aria-pressed', x.dataset.t === talla);
     enlace();
   };
   $('f-cant').oninput = enlace;
