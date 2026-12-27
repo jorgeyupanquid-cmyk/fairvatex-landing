@@ -44,6 +44,9 @@ window.TELA = (() => {
     // Brillos claros de la tela (el filo de un puño): rosado que tira a fucsia. La piel tira a naranja.
     frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
     for (let n = 0; n < 14 && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && r - g > 34 && b - g > (r - g) * .3 && b < r - 8) { k[q] = 1; sig.push(q); } }); frente = sig; }
+    // Puntas sueltas del mismo tono, oscuras o apagadas, pegadas al borde.
+    frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
+    for (let n = 0; n < 6 && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && r - g > 16 && b - g > (r - g) * .25 && g < r * .78) { k[q] = 1; sig.push(q); } }); frente = sig; }
     return k;
   };
 
@@ -87,7 +90,10 @@ window.TELA = (() => {
   // Prepara la base: camisa separada, luz de la tela y luz del lugar.
   const prepara = (foto, gen) => {
     const recta = alinea(foto, gen, busca(gen.data)).im, nucleo = busca(recta.data); revisa(foto, recta, nucleo);
-    const base = repone(foto, recta, nucleo), d = base.data;
+    const base = repone(foto, recta, nucleo), d = new Uint8ClampedArray(base.data);
+    // El fucsia se refleja en la piel y la pared de al lado: se quita ese tinte, salvo que ya estuviera en la foto.
+    const lado = crece(nucleo, 14), fuc = (e, i) => Math.max(0, Math.min(e[i] - e[i + 1], e[i + 2] - e[i + 1]));
+    for (let i = 0, j = 0; i < N; i++, j += 4) if (lado[i] && !nucleo[i]) { const e = Math.max(0, fuc(d, j) - fuc(foto.data, j)); if (e) { d[j] -= e; d[j + 2] -= e; } }
     const inv = m => m.map(x => x ? 0 : 1), dentro = inv(crece(inv(nucleo), 2)), fuera = inv(crece(nucleo, 4)), cerca = crece(nucleo, 3), centro = inv(crece(inv(nucleo), 1));
     // Color de la tela y del fondo a cada lado del borde: con los dos se sabe cuánta camisa hay en cada punto y no queda filo rojizo.
     const color = m => { const p = suaviza(Float32Array.from(m), 7), c = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) if (m[i]) e[i] = d[4 * i + q]; return suaviza(e, 7); }); return (i, q) => p[i] > .004 ? c[q][i] / p[i] : -1; };
