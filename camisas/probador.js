@@ -2,7 +2,7 @@
    Se enciende en datos.js con CATALOGO.probador = la dirección del buzón. Vacío = no aparece ningún botón.
    GET  {buzón}/estado                    { abierto }: si la PC de la tienda está encendida y libre
    POST {buzón}/pedido?camisa=88&yo=<id>  cuerpo: la foto en JPG de 1024x1280; responde la misma foto con esa camisa, en JPG
-   Errores: 422 no se ve una persona, 429 llegó a su límite de hoy, 503 apagado u ocupado, 504 tardó demasiado.
+   Errores: 422 no se ve una sola persona, 451 no se confirma que sea mayor de edad, 429 llegó a su límite de hoy, 503 apagado u ocupado, 504 tardó demasiado.
    El límite por persona lo lleva el buzón. */
 if (window.CATALOGO?.probador && document.getElementById('ficha')) {
 const C = window.CATALOGO, DEMO = window.PROBADOR_DEMO, $ = id => document.getElementById(id);
@@ -15,7 +15,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="probador" aria-labell
 <section class="pr" id="p-1"><h2 id="p-tit" tabindex="-1">Mírate con la camisa puesta</h2>
   <p>Sube una foto tuya y desliza entre las camisas para ver cómo se te ven.</p>
   <ul><li>De frente, con los brazos abajo</li><li>Que se vea de la cabeza a la cintura</li><li>Tú solo en la foto y con buena luz</li></ul>
-  <label class="ok"><input type="checkbox" id="p-ok"><span>Soy mayor de edad, salgo yo en la foto y acepto que la procesen con inteligencia artificial solo para esta prueba. La tienda no guarda mi foto.</span></label>
+  <label class="ok"><input type="checkbox" id="p-ok"><span>Soy mayor de edad, salgo yo en la foto y acepto que la procesen con inteligencia artificial solo para estimar mi edad y hacer esta prueba. <a href="/privacidad.html" target="_blank">Qué pasa con mi foto</a></span></label>
   <p role="alert" id="p-err1" hidden></p>
   <div class="bts"><button class="bt" id="p-elige" type="button">Elegir mi foto</button></div>
   <input type="file" id="p-foto" accept="image/*" tabindex="-1" aria-hidden="true">
@@ -110,7 +110,7 @@ $('p-zoom').oninput = () => { acerca(+$('p-zoom').value); encuadra(); };
 $('p-marco').addEventListener('wheel', e => { e.preventDefault(); acerca(vista.k * (e.deltaY < 0 ? 1.08 : .93)); encuadra(); }, { passive: false });
 
 // ---------- 3. Pedir la imagen
-const MENSAJES = { 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Ya usaste tus pruebas de hoy. Vuelve mañana o pídenos ayuda por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
+const MENSAJES = { 451: 'El probador es solo para mayores de edad y con esta foto no pudimos confirmarlo. Igual puedes pedir tu camisa por WhatsApp.', 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Ya usaste tus pruebas de hoy. Vuelve mañana o pídenos ayuda por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
 const DISTINTA = 'Esta vez la imagen no salió bien. Inténtalo de nuevo.', motivo = e => e.aviso || ({ 'sin-camisa': MENSAJES[422], distinta: DISTINTA }[e.message]) || falla().aviso;
 const falla = c => Object.assign(new Error('probador'), { aviso: MENSAJES[c] || 'No pudimos ponerte la camisa. Revisa tu internet e intenta otra vez.' });
 const genera = async (camisa, señal) => {

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad | Fairvatex</title>
+<meta name="description" content="Qué datos usa Fairvatex, para qué, cuánto duran y cómo borrarlos.">
+<link rel="canonical" href="https://www.fairvatex.com/privacidad.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.fairvatex.com/privacidad.html">
+<meta property="og:title" content="Privacidad | Fairvatex">
+<meta property="og:description" content="Qué datos usa Fairvatex, para qué, cuánto duran y cómo borrarlos.">
+<meta property="og:image" content="https://www.fairvatex.com/camisas/img/compartir.jpg">
+<meta property="og:locale" content="es_PE">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/camisas/estilo.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18023471820"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','AW-18023471820');</script>
+<script src="/medir.js"></script>
+</head>
+<body>
+<header class="cab"><a href="/" aria-label="Fairvatex, inicio"><img src="/Imagenes/Logo-Fairvatex.png" alt="Fairvatex" width="1024" height="219"></a><a class="bt" href="/">Ver camisas</a></header>
+<main><section class="b"><div><div class="pag sola"><div><h1>Privacidad</h1>
+  <p>Quién responde por tus datos: Fairvatex, Jr. San Cristóbal 1580, tienda 314, La Victoria, Lima. WhatsApp <a href="https://wa.me/51938635131">+51 938 635 131</a>.</p>
+
+  <h2>Tu foto en el probador</h2>
+  <p>La usamos solo para mostrarte cómo se te ve la camisa. Es opcional: si no quieres subirla, igual puedes comprar.</p>
+  <p>La foto viaja cifrada hasta una computadora de la tienda. Pasa por los servidores de Cloudflare, una empresa de Estados Unidos, que no la guardan.</p>
+  <p>Una inteligencia artificial en esa computadora estima si eres mayor de edad y después hace la imagen. No anotamos la edad que calcula ni usamos tu cara para identificarte.</p>
+  <p>Al terminar borramos la foto y la imagen. Una copia puede quedar en la memoria del programa hasta el siguiente trabajo o hasta que se apague. Si la computadora se apaga a la mitad, la foto se borra al volver a encender el programa.</p>
+  <p>No publicamos tu foto, no la compartimos y no la usamos para entrenar nada.</p>
+  <p>Para contar tus pruebas del día guardamos un código que cambia a diario. No dice quién eres.</p>
+
+  <h2>Solo para mayores de edad</h2>
+  <p>El probador no atiende a menores de 18 años. El cálculo de la edad puede equivocarse y rechazar a un adulto. Si te pasa, escríbenos por WhatsApp y te atiende una persona.</p>
+
+  <h2>Tu talla y tus medidas</h2>
+  <p>Cuando tocas «Pedir por WhatsApp» guardamos el modelo, la talla y la cantidad con un código de pedido.</p>
+  <p>Tu cuello, estatura y peso los guardamos solo si marcas la casilla. Sirven para recomendar mejor las tallas. Si no la marcas, igual puedes pedir.</p>
+  <p>Ahí no van tu nombre, tu teléfono ni tu foto. Pero el código también sale en tu mensaje de WhatsApp, así que podemos relacionarlos.</p>
+  <p>Están en Cloudflare y se borran a los dos años.</p>
+
+  <h2>Visitas y publicidad</h2>
+  <p>Usamos Google Analytics para contar visitas y Google Ads para saber si un anuncio funciona. Al pie de la página puedes pedir que Analytics no cuente las tuyas.</p>
+
+  <h2>Cómo borrar tus datos</h2>
+  <p>Con el código de tu pedido puedes borrar tus medidas tú mismo:</p>
+  <form id="b-form" class="quedo"><label for="b-cod">Código de pedido<input id="b-cod" autocomplete="off" autocapitalize="characters" maxlength="12" required></label><button type="submit">Borrar mis datos</button><p id="b-dice" role="status"></p></form>
+  <p>También puedes pedirnos por WhatsApp ver, corregir o borrar lo que tengamos, o retirar tu permiso. Es gratis. Si no te respondemos bien, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales, del Ministerio de Justicia.</p>
+  <p>Actualizado el 26 de diciembre de 2026.</p></div></div></div></section></main>
+<footer class="b"><div>
+  <nav aria-label="Más información"><a href="/mayor.html">Por mayor</a><a href="/empresas.html">Con logo para empresas</a><a href="/tallas.html">Tallas</a><a href="/envios.html">Envíos y tienda</a><a href="/uniformes.html">Uniformes</a><a href="/privacidad.html">Privacidad</a></nav>
+  <p>Jr. San Cristóbal 1580, tienda 314, La Victoria, Lima</p>
+  <p><a href="https://www.tiktok.com/@fairvatex.pe">TikTok</a> · <a href="https://www.instagram.com/fairvatex/">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61583668996537">Facebook</a></p>
+</div></footer>
+
+<script src="/camisas/datos.js"></script>
+<script src="/camisas/app.js"></script>
+<script>
+document.getElementById('b-form').onsubmit = async e => {
+  e.preventDefault(); const di = t => { document.getElementById('b-dice').textContent = t; }, r = document.getElementById('b-cod').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); let c = 404;
+  if (r.length === 8) try { di('Borrando…'); c = (await fetch(CATALOGO.registro + '/borra', { method: 'POST', body: JSON.stringify({ r }) })).status; } catch { c = 0; }
+  di(c === 204 ? 'Listo. Borramos los datos de ese pedido.' : c === 404 ? 'No hay datos con ese código. Revisa las 8 letras y números.' : 'No se pudo. Intenta otra vez o escríbenos por WhatsApp.');
+};
+</script>
+</body>
+</html>

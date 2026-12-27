@@ -33,7 +33,7 @@ if ($('rejilla')) {
   const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codigo = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => LETRAS[x % 32]).join(''); // sin I, O, 0 ni 1
   const campo = (id, texto, a, b, ej) => `<label for="${id}">${texto}<input id="${id}" type="number" inputmode="decimal" min="${a}" max="${b}" step="0.5" placeholder="${ej}"></label>`;
   const mide = `<div class="mide" id="f-mide" hidden><p>Te recomendamos una</p>${campo('f-cm', 'Cuello en cm. Abre una camisa que te quede bien y mide del centro del botón al centro del ojal.', 30, 55, 39)}${C.registro ? `<div class="par">${campo('f-est', 'Tu estatura en cm', 120, 220, 170)}${campo('f-peso', 'Tu peso en kg', 35, 250, 72)}</div>
-    <label class="ok"><input type="checkbox" id="f-ok"><span>Guarden mis medidas con el código de este pedido, para recomendar mejor las tallas. Es opcional.</span></label>` : ''}<p id="f-tu" role="status"></p></div>`;
+    <label class="ok"><input type="checkbox" id="f-ok"><span>Guarden mis medidas con el código de este pedido, para recomendar mejor las tallas. Es opcional. <a href="/privacidad.html" target="_blank">Privacidad</a></span></label>` : ''}<p id="f-tu" role="status"></p></div>`;
   const vista = (src, pie) => {
     $('f-img').src = `/camisas/img/${src}.webp`; $('f-img').alt = pie ? `${act.nombre}. ${pie}` : act.nombre; $('f-pie').textContent = pie; $('f-pie').hidden = !pie;
     for (const b of $('f-vistas').children) b.setAttribute('aria-pressed', b.dataset.s === src);

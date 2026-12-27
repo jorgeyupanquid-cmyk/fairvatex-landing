@@ -50,6 +50,7 @@ dialog::backdrop{background:#0b1a2bcc}
 .fic h2{font-size:24px;line-height:1.15;padding-right:44px}#f-detalle{font-size:18px;font-weight:600}
 .tal p{font-size:14px;font-weight:600;margin:0 0 6px}.tal div{display:flex;align-items:center;gap:8px;margin-bottom:8px}.tal button{min-width:58px;padding:6px 10px}.tal span{color:var(--suave)}
 .tal .mide{display:grid;gap:12px;margin:4px 0;padding:14px;background:#f1f5f9;border-radius:6px}.mide label{font-weight:500;align-content:end}.tal .mide .par{display:grid;gap:12px;margin:0}.mide p{margin:0}.mide #f-tu{font-size:16px;color:var(--marca)}.mide #f-tu:empty{display:none}
+.quedo label{font-size:16px}.quedo button{padding:0 18px}
 .mide .ok{display:flex;align-items:flex-start;gap:10px;font-weight:400}.mide .ok input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--marca)}.tal .mide .ok span{color:inherit}
 .quedo{display:grid;gap:12px;max-width:420px;margin-top:20px}.quedo button{min-height:56px;border:2px solid var(--marca);border-radius:6px;background:#fff;color:var(--marca);font-weight:600;font-size:17px;cursor:pointer}.quedo button:hover{background:var(--celeste)}
 .vis{display:flex;flex-wrap:wrap;gap:8px}
