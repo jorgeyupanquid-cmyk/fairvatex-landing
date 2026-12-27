@@ -63,7 +63,7 @@ window.TELA = (() => {
     // Puntas sueltas del mismo tono, oscuras o apagadas, pegadas al borde.
     frente = []; for (let i = 0; i < N; i++) if (k[i]) frente.push(i);
     for (let n = 0; n < (pared ? 0 : 6) && frente.length; n++) { const sig = []; for (const p of frente) vecinos(p, q => { const r = d[4 * q], g = d[4 * q + 1], b = d[4 * q + 2]; if (!k[q] && !igual[q] && r - g > 16 && b - g > (r - g) * .25 * u && g < r * .78) { k[q] = 1; sig.push(q); } }); frente = sig; }
-    tapa(); const liso = suaviza(Float32Array.from(k), 2); for (let i = 0; i < N; i++) k[i] = liso[i] > .5 ? 1 : 0; // borde parejo, sin dientes
+    tapa(); const liso = suaviza(Float32Array.from(k), 2); for (let i = 0; i < N; i++) { const r = d[4 * i], g = d[4 * i + 1]; k[i] = liso[i] > .5 || k[i] && liso[i] > .2 && r - g > 24 && g < r * .55 && d[4 * i + 2] - g > (r - g) * .22 * u ? 1 : 0; } // borde parejo, sin dientes; las puntas finas del cuello se quedan
     k.pared = pared; return k;
   };
 
@@ -133,20 +133,29 @@ window.TELA = (() => {
         if (e > 0) { d[j] -= e * .66; d[j + 1] += e * .34; const z = d[j + 2] - d[j + 1] - Math.max(0, (c[2] - c[1]) * L); if (z > 0) d[j + 2] -= z; }
       }
     }
-    const inv = m => m.map(x => x ? 0 : 1), dentro = inv(crece(inv(nucleo), 2)), fuera = inv(crece(nucleo, 4)), cerca = crece(nucleo, 3), centro = inv(crece(inv(nucleo), 1));
-    // Color de la tela y del fondo a cada lado del borde: con los dos se sabe cuánta camisa hay en cada punto y no queda filo rojizo.
-    const color = m => { const p = suaviza(Float32Array.from(m), 7), c = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) if (m[i]) e[i] = d[4 * i + q]; return suaviza(e, 7); }); return (i, q) => p[i] > .004 ? c[q][i] / p[i] : -1; };
-    const F = color(dentro), B = color(fuera), cubre = suaviza(Float32Array.from(nucleo), 2), lu = [], can = [[], [], []];
+    // Motas de la tela fucsia que quedaron fuera del contorno (la punta del cuello, de dos o tres puntos): se cubren con el fondo.
+    const anexo = crece(nucleo, 9), g8 = base.data, h8 = foto.data, mota = crece(anexo.map((v, i) => { if (!v || nucleo[i]) return 0; const r = g8[4 * i], g = g8[4 * i + 1], b = g8[4 * i + 2]; return r - g > 22 && g < r * .5 && b - g > (g - r) * .2 && Math.abs(r - h8[4 * i]) + Math.abs(g - h8[4 * i + 1]) + Math.abs(b - h8[4 * i + 2]) > 70 ? 1 : 0; }), 1).map((v, i) => v && !nucleo[i] ? 1 : 0);
+    const inv = m => m.map(x => x ? 0 : 1), dentro = inv(crece(inv(nucleo), 2)), cerca = crece(nucleo, 10), fuera = inv(crece(nucleo, 4)).map((v, i) => v && !mota[i] ? 1 : 0);
+    // Color de la tela y del fondo a cada lado del borde, lo más cerca posible: el cuello pasa de claro a sombra en pocos puntos.
+    const color = (m, r) => { const p = suaviza(Float32Array.from(m), r), c = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) if (m[i]) e[i] = d[4 * i + q]; return suaviza(e, r); }); return (i, q) => p[i] > .004 ? c[q][i] / p[i] : -1; };
+    const doble = (m, r) => { const x = color(m, r), y = color(m, 7); return (i, q) => { const v = x(i, q); return v < 0 ? y(i, q) : v; }; };
+    const F = doble(dentro, 2), B = doble(fuera, 4), cubre = suaviza(Float32Array.from(nucleo), 1), hondo = suaviza(Float32Array.from(dentro), 1), resto = suaviza(Float32Array.from(crece(nucleo, 3), (v, i) => v || mota[i] ? 1 : 0), 1), lu = [], can = [[], [], []];
     for (let i = 0; i < N; i += 5) if (dentro[i]) { lu.push(luz(d, 4 * i)); for (let c = 0; c < 3; c++) can[c].push(d[4 * i + c]); }
     const med = a => a.sort((x, y) => x - y)[a.length * .55 | 0], ref = med(lu), v = can.map(med);
     const sombra = new Uint8Array(N), alfa = new Uint8Array(N), fondo = new ImageData(new Uint8ClampedArray(d), W, H), z = fondo.data;
     for (let i = 0; i < N; i++) {
       if (!cerca[i]) continue; let a = 1, s = luz(d, 4 * i) / ref;
-      if (!centro[i]) {
+      if (hondo[i] < .999) {
         const f = [0, 1, 2].map(q => F(i, q)), b = [0, 1, 2].map(q => B(i, q));
         if (f[0] < 0 || b[0] < 0) a = nucleo[i] ? 1 : 0;
-        else { let x = 0, y = 0; for (let q = 0; q < 3; q++) { x += (d[4 * i + q] - b[q]) * (f[q] - b[q]); y += (f[q] - b[q]) ** 2; } a = y ? Math.max(0, Math.min(1, x / y)) : 1; if (nucleo[i]) a = Math.max(a, .6); else a = Math.min(a, cubre[i] * 1.9); if (a < .08) a = 0; if (a) { const t = luz(f, 0) / ref; s = Math.min(t, Math.max(s, t * .85)); // en el borde el punto ya viene mezclado con lo de atrás: manda la tela
-          for (let q = 0; q < 3; q++) z[4 * i + q] = b[q]; } }
+        else {
+          let x = 0, y = 0; for (let q = 0; q < 3; q++) { x += (d[4 * i + q] - b[q]) * (f[q] - b[q]); y += (f[q] - b[q]) ** 2; }
+          // Si tela y fondo se parecen (cuello en sombra), el color no dice cuánta camisa hay: manda el contorno, que es parejo.
+          const fia = Math.max(0, Math.min(1, (Math.sqrt(y) - 70) / 70)), mide = y ? Math.max(0, Math.min(1, x / y)) : 1; let m = Math.min(cubre[i] * 1.9, Math.max(mide, cubre[i] > .5 ? .6 : 0)); a = cubre[i] * (1 - fia) + m * fia; if (a < .04) a = 0;
+          // En el borde el punto viene mezclado con lo de atrás: la luz sale de la tela de más adentro y el fondo, de más afuera.
+          s = s * hondo[i] + luz(f, 0) / ref * (1 - hondo[i]);
+          for (let q = 0; q < 3; q++) z[4 * i + q] = d[4 * i + q] * (1 - resto[i]) + b[q] * resto[i];
+        }
       }
       sombra[i] = Math.min(255, s * 120); alfa[i] = a * 255;
     }
