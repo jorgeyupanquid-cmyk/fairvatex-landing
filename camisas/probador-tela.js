@@ -32,10 +32,10 @@ window.TELA = (() => {
     const rosa = (e, j) => e[j] - e[j + 1] > 34 && e[j + 2] - e[j + 1] > (e[j] - e[j + 1]) * .18 && e[j + 2] < e[j] - 8 && e[j + 1] > e[j] * .5;
     let pared = 0; if (foto) { let n = 0, z = 0; for (let i = 0; i < N; i += 5) if (!m[i]) { n++; if (rosa(foto, 4 * i)) z++; } pared = z > n * .12; }
     if (pared) for (let i = 0; i < N; i++) if (d[4 * i + 1] > d[4 * i] * .5) m[i] = 0;
-    // Un rojo de al lado (un pantalón) tira a fucsia menos que la tela. Si ya estaba en la foto, cerca de él se es más estricto.
+    // Un rojo de al lado (un pantalón) tira a fucsia menos que la tela. Si ya estaba en la foto, cerca de él se es más estricto. La piel en sombra no cuenta: tira a naranja.
     const tono = (i, q) => d[4 * i + 2] - d[4 * i + 1] < (d[4 * i] - d[4 * i + 1]) * h * q; let ajeno = 0;
-    if (foto) { const z = new Float32Array(N); let n = 0; for (let i = 0; i < N; i++) { const r = d[4 * i], g = d[4 * i + 1]; if (igual[i] && r > 70 && r - g > 50 && g < r * .45 && tono(i, .8)) { z[i] = 1; n++; } } if (n > N * .002) ajeno = suaviza(z, 26); }
-    const rojo = i => ajeno && ajeno[i] > .01 ? tono(i, .8) : d[4 * i] > 130 && tono(i, .66);
+    if (foto) { const z = new Float32Array(N); let n = 0; for (let i = 0; i < N; i++) { const r = d[4 * i], g = d[4 * i + 1]; if (igual[i] && r > 70 && r - g > 50 && g < r * .45 && d[4 * i + 2] - g > (r - g) * .08 && tono(i, .8)) { z[i] = 1; n++; } } if (n > N * .006) ajeno = suaviza(z, 26); }
+    const rojo = i => ajeno && ajeno[i] > .01 && d[4 * i] > 60 ? tono(i, .8) : d[4 * i] > 130 && tono(i, .66);
     for (let i = 0; i < N; i++) if (m[i] && rojo(i)) m[i] = 0;
     let c = 0, mayor = 0, cual = 0;
     const vecinos = (p, f) => { const x = p % W; if (x) f(p - 1); if (x < W - 1) f(p + 1); if (p >= W) f(p - W); if (p < N - W) f(p + W); };
