@@ -118,7 +118,13 @@ let enviada;
 // Número al azar para contar las pruebas del día. No dice quién es.
 const yo = () => { let v = ''; try { v = localStorage.getItem('probador') || ''; if (!v) localStorage.setItem('probador', v = crypto.randomUUID()); } catch { /* navegación privada */ } return v || (yo.v ??= crypto.randomUUID()); };
 const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 45 ? 'Suele tardar cerca de medio minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal. Ya casi.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
+// Con muy poca luz la inteligencia artificial inventa otra cara. Se mira también lo más claro de la zona, para no confundir una piel oscura con una foto oscura.
+const oscura = () => {
+  const c = document.createElement('canvas'); c.width = 80; c.height = 100; const x = c.getContext('2d'); x.drawImage(L, 0, 0, 80, 100); const d = x.getImageData(20, 4, 40, 44).data, v = [];
+  for (let i = 0; i < d.length; i += 4) v.push(.3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]); v.sort((a, b) => a - b); return v.reduce((a, b) => a + b) / v.length < 60 && v[v.length * .95 | 0] < 120;
+};
 const viste = async () => {
+  if (oscura()) { avisa(2, 'Tu foto está muy oscura. Tómate otra con más luz, de frente a una ventana o una lámpara.'); return mide('probador_oscura'); }
   para(); const yo = turno; control = new AbortController();
   const vista = L.toDataURL('image/jpeg', .9); $('p-fondo').style.backgroundImage = `url(${vista})`; pasa(3); cuenta();
   try {
