@@ -29,7 +29,7 @@ if ($('rejilla')) {
   };
   $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`.replace(/S\/ /g, 'S/\u00a0');
 
-  let act, talla = '';
+  let act, talla = '', probada = false;
   const vista = (src, pie) => {
     $('f-img').src = `/camisas/img/${src}.webp`; $('f-img').alt = pie ? `${act.nombre}. ${pie}` : act.nombre; $('f-pie').textContent = pie; $('f-pie').hidden = !pie;
     for (const b of $('f-vistas').children) b.setAttribute('aria-pressed', b.dataset.s === src);
@@ -37,11 +37,11 @@ if ($('rejilla')) {
   const cuantas = () => Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
   const enlace = () => {
     const t = talla, n = cuantas(), p = act.precio == null ? '' : ` Precio: ${soles(act.precio)}${n === 1 ? '' : ' cada una'}.`;
-    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}.${p} ¿Hay stock?`);
+    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}.${p}${probada ? ' Me la probé en la web.' : ''} ¿Hay stock?`);
   };
-  $('rejilla').onclick = e => {
-    const b = e.target.closest('[data-m]'); if (!b) return;
-    act = C.modelos.find(m => m.id === b.dataset.m);
+  $('rejilla').onclick = e => { const b = e.target.closest('[data-m]'); if (b) abre(b.dataset.m); };
+  const abre = window.abreFicha = (id, yaProbada = false) => {
+    act = C.modelos.find(m => m.id === id); probada = yaProbada; $('ficha').dataset.m = id;
     $('f-nombre').textContent = act.nombre;
     $('f-detalle').textContent = `Modelo ${act.id}. ${precio(act)}.`;
     const vs = [[act.id, 'Camisa', ''], ...(act.puesta ? [[act.puesta, 'Puesta', 'Modelo creado por IA']] : [])];

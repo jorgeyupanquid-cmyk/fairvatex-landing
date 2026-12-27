@@ -4,6 +4,9 @@
 window.CATALOGO = {
   whatsapp: '51938635131',
 
+  // Probador «Pruébatela». Vacío: no aparece. Encendido: '/api/probador' (ver camisas/probador.js)
+  probador: '',
+
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
 
