@@ -5,10 +5,10 @@ window.CATALOGO = {
   whatsapp: '51938635131',
 
   // Probador «Pruébatela». Vacío: no aparece. Encendido: la dirección del buzón (ver camisas/probador.js)
-  probador: '',
+  probador: 'https://fairvatex-probador.fairvatex.workers.dev',
 
   // Registro de tallas: qué talla pide cada cliente, sus medidas si acepta y cómo le quedó. Vacío: no se guarda nada.
-  registro: '',
+  registro: 'https://fairvatex-tallas.fairvatex.workers.dev',
 
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
   tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
