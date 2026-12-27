@@ -1,6 +1,6 @@
 /* PROBADOR «Pruébatela»: el cliente sube su foto y desliza entre las camisas.
    Se enciende en datos.js con CATALOGO.probador = la dirección del buzón. Vacío = no aparece ningún botón.
-   Solo entra quien trae el código que le dan en la tienda, donde se ve que es mayor de edad. El código lo revisa el buzón.
+   Solo entra quien trae el código que da la tienda, después de ver en persona o por videollamada que es mayor de edad. El código lo revisa el buzón.
    GET  {buzón}/estado                    { abierto }: si la PC de la tienda está encendida y libre
    POST {buzón}/codigo                    cabecera x-codigo; 204 si sirve
    POST {buzón}/pedido?camisa=88&yo=<id>  cabecera x-codigo y la foto en JPG de 1024x1280; responde la misma foto con esa camisa, en JPG
@@ -15,9 +15,10 @@ const BASE = '88';
 document.body.insertAdjacentHTML('beforeend', `<dialog id="probador" aria-labelledby="p-tit">
 <button class="cer" id="p-cerrar" type="button" aria-label="Cerrar">×</button>
 <section class="pr" id="p-1"><h2 id="p-tit" tabindex="-1">Mírate con la camisa puesta</h2>
-  <p>Pide tu código en la tienda, sube una foto tuya y desliza entre las camisas para ver cómo se te ven.</p>
-  <p class="dir"><b>Jr. San Cristóbal 1580, tienda 314, La Victoria, Lima.</b> El código es solo para mayores de edad, sirve para una foto y vence el mismo día.</p>
-  <label for="p-cod">Código de la tienda<input id="p-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
+  <p>Pide tu código, sube una foto tuya y desliza entre las camisas para ver cómo se te ven.</p>
+  <p>Te lo damos en una videollamada corta por WhatsApp o en la tienda: <b>Jr. San Cristóbal 1580, tienda 314, La Victoria, Lima.</b> Es solo para mayores de edad, sirve para una foto y vence el mismo día.</p>
+  <div class="bts" id="p-pidecod"><a class="bt sec" target="_blank" rel="noopener" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, quiero probarme una camisa en la página. ¿Me hacen una videollamada para darme el código?')}">Pedir mi código por WhatsApp</a></div>
+  <label for="p-cod">Tu código<input id="p-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
   <ul><li>De frente, con los brazos abajo</li><li>Que se vea de la cabeza a la cintura</li><li>Tú solo en la foto y con buena luz</li></ul>
   <label class="ok"><input type="checkbox" id="p-ok"><span>Soy mayor de edad, salgo yo en la foto y acepto que la procesen con inteligencia artificial solo para estimar mi edad y hacer esta prueba. <a href="/privacidad.html" target="_blank">Qué pasa con mi foto</a></span></label>
   <p role="alert" id="p-err1" hidden></p>
@@ -49,7 +50,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="probador" aria-labell
 $('f-pedir').insertAdjacentHTML('beforebegin', '<button class="bt sec" id="f-probar" type="button">Pruébatela con tu foto</button>');
 
 // Apartado de la portada: una muestra que cambia de camisa sola, como se desliza en el probador.
-document.querySelector('.tit')?.insertAdjacentHTML('afterend', `<section class="invita" aria-labelledby="i-tit"><div><h2 id="i-tit">Mírate con la camisa puesta</h2><p>Ven a la tienda, pide tu código y desliza entre los ${C.modelos.length} modelos con tu propia foto.</p><p class="dir">Jr. San Cristóbal 1580, tienda 314, La Victoria</p><button class="bt" id="i-abre" type="button">Probarme una camisa</button><p id="i-nota" hidden>Ahora está descansando. Vuelve en un rato.</p></div><div class="muestra" aria-hidden="true">${['34', '63', '90', '48', '30'].map(id => `<img src="${foto(id)}" width="400" height="500" alt="">`).join('')}<b></b></div></section>`);
+document.querySelector('.tit')?.insertAdjacentHTML('afterend', `<section class="invita" aria-labelledby="i-tit"><div><h2 id="i-tit">Mírate con la camisa puesta</h2><p>Pide tu código por WhatsApp o en la tienda y desliza entre los ${C.modelos.length} modelos con tu propia foto.</p><button class="bt" id="i-abre" type="button">Probarme una camisa</button><p id="i-nota" hidden>Ahora está descansando. Vuelve en un rato.</p></div><div class="muestra" aria-hidden="true">${['34', '63', '90', '48', '30'].map(id => `<img src="${foto(id)}" width="400" height="500" alt="">`).join('')}<b></b></div></section>`);
 
 // Primero las que salen al instante, después las que se piden una por una.
 const facil = m => m.id === BASE || window.COLORES[m.id];
@@ -67,7 +68,7 @@ const abre = id => { pedida = id; $('ficha').close(); $('probador').showModal();
 const atiende = async () => { // se pregunta antes de pedirle la foto
   if (C.probador === 'demo') return; let si = false;
   try { si = (await (await fetch(C.probador + '/estado', { signal: AbortSignal.timeout(8000) })).json()).abierto; } catch { /* sin respuesta: cerrado */ }
-  $('p-elige').disabled = !si; if (!$('p-1').hidden) avisa(1, si ? '' : 'El probador está descansando en este momento. Intenta más tarde o pide tu camisa por WhatsApp.');
+  $('p-elige').disabled = !si; $('p-pidecod').hidden = !si; if (!$('p-1').hidden) avisa(1, si ? '' : 'El probador está descansando en este momento. Intenta más tarde o pide tu camisa por WhatsApp.');
 };
 if ($('i-abre')) {
   $('i-abre').onclick = () => abre('57');
@@ -91,7 +92,7 @@ const revisa = async () => {
 };
 $('p-cod').oninput = () => { avisa(1, ''); revisa(); };
 $('p-elige').onclick = async () => {
-  if (C.probador !== 'demo' && (!bueno || limpio() !== bueno)) { if (limpio().length !== 8) { avisa(1, 'Escribe el código de 8 letras y números que te dieron en la tienda.'); return $('p-cod').focus(); } if (!await revisa()) return $('p-cod').focus(); }
+  if (C.probador !== 'demo' && (!bueno || limpio() !== bueno)) { if (limpio().length !== 8) { avisa(1, 'Escribe el código de 8 letras y números que te dimos.'); return $('p-cod').focus(); } if (!await revisa()) return $('p-cod').focus(); }
   if (!$('p-ok').checked) { avisa(1, 'Marca la casilla de arriba para continuar.'); $('p-ok').focus(); return; }
   codigo = bueno; $('p-foto').click();
 };
@@ -128,7 +129,7 @@ $('p-zoom').oninput = () => { acerca(+$('p-zoom').value); encuadra(); };
 $('p-marco').addEventListener('wheel', e => { e.preventDefault(); acerca(vista.k * (e.deltaY < 0 ? 1.08 : .93)); encuadra(); }, { passive: false });
 
 // ---------- 3. Pedir la imagen
-const MENSAJES = { 401: 'Ese código no sirve. Revísalo o pide uno nuevo en la tienda: vence el mismo día.', 410: 'Este código ya se usó con otra foto o se acabaron sus pruebas. Pide otro en la tienda.', 451: 'Con esta foto no pudimos hacer la prueba. Pruébate la camisa aquí mismo en la tienda: te ayudamos con el modelo y la talla.', 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Hubo demasiados códigos equivocados. Espera una hora o pide ayuda en la tienda.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
+const MENSAJES = { 401: 'Ese código no sirve. Revísalo o pídenos uno nuevo: vence el mismo día.', 410: 'Este código ya se usó con otra foto o se acabaron sus pruebas. Pídenos otro.', 451: 'Con esta foto no pudimos hacer la prueba. Escríbenos por WhatsApp o ven a la tienda: te ayudamos con el modelo y la talla.', 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Hubo demasiados códigos equivocados. Espera una hora o escríbenos por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
 const DISTINTA = 'Esta vez la imagen no salió bien. Inténtalo de nuevo.', motivo = e => e.aviso || ({ 'sin-camisa': MENSAJES[422], distinta: DISTINTA }[e.message]) || falla().aviso;
 const falla = c => Object.assign(new Error('probador'), { aviso: MENSAJES[c] || 'No pudimos ponerte la camisa. Revisa tu internet e intenta otra vez.' });
 const genera = async (camisa, señal) => {
