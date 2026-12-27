@@ -100,6 +100,7 @@ $('p-marco').addEventListener('wheel', e => { e.preventDefault(); acerca(vista.k
 
 // ---------- 3. Pedir la imagen
 const MENSAJES = { 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Ya usaste tus pruebas de hoy. Vuelve mañana o pídenos ayuda por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
+const DISTINTA = 'Esta vez la imagen no salió bien. Inténtalo de nuevo.', motivo = e => e.aviso || ({ 'sin-camisa': MENSAJES[422], distinta: DISTINTA }[e.message]) || falla().aviso;
 const falla = c => Object.assign(new Error('probador'), { aviso: MENSAJES[c] || 'No pudimos ponerte la camisa. Revisa tu internet e intenta otra vez.' });
 const genera = async (camisa, señal) => {
   if (C.probador === 'demo') {
@@ -125,7 +126,7 @@ const viste = async () => {
     const t = TELA.prepara(f, g);
     original = f; tela = t; hechas = {}; puestas = {}; clearInterval(reloj); pasa(4); arma(); ve(lugar(pedida)); mide('probador_listo');
     if (!facil(M[lugar(pedida)])) prueba();
-  } catch (e) { if (yo !== turno) return; clearInterval(reloj); pasa(2); avisa(2, e.aviso || (e.message === 'sin-camisa' ? MENSAJES[422] : falla().aviso)); mide('probador_falla'); }
+  } catch (e) { if (yo !== turno) return; clearInterval(reloj); pasa(2); avisa(2, motivo(e)); mide('probador_falla'); }
 };
 $('p-viste').onclick = viste; $('p-cancela').onclick = () => { para(); pasa(2); };
 const nueva = () => { para(); tela = null; act = -1; pasa(1); atiende(); }; $('p-otra2').onclick = nueva; $('p-otra4').onclick = nueva;
@@ -174,7 +175,7 @@ const prueba = async () => { // una camisa a rayas, a cuadros o de manga corta: 
   try {
     const g = await TELA.lee(await genera(m.id, control.signal)); if (yo !== turno) return;
     hechas[m.id] = TELA.url(TELA.conserva(original, g, tela.nucleo)); mide('probador_una', { modelo: m.id });
-  } catch (e) { if (yo === turno && M[act] === m) avisa(4, e.aviso || falla().aviso); }
+  } catch (e) { if (yo === turno && M[act] === m) avisa(4, motivo(e)); }
   finally { ocupado = false; $('p-pide').disabled = false; $('p-pide').textContent = 'Probármela'; if (yo === turno && M[act] === m && hechas[m.id]) { $('p-pide').hidden = true; delete A.dataset.s; act = -1; dibuja(); } }
 };
 $('p-pide').onclick = prueba;

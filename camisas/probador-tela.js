@@ -47,23 +47,47 @@ window.TELA = (() => {
     return k;
   };
 
+  // La imagen generada llega algo corrida o estirada: se lleva al lugar exacto de la foto, sin mirar la zona de la camisa.
+  // Si aun así el fondo o la persona no coinciden, la imagen no sirve y no se muestra.
+  const gris = d => { const g = new Float32Array(N); for (let i = 0; i < N; i++) g[i] = luz(d, 4 * i); return g; };
+  const alinea = (foto, gen, camisa) => {
+    const ga = suaviza(gris(foto.data), 1), gb = suaviza(gris(gen.data), 1), tapa = crece(camisa, 14), P = [];
+    for (let y = 14; y < H - 14; y += 6) for (let x = 14; x < W - 14; x += 6) if (!tapa[y * W + x]) P.push(x, y);
+    const error = (q, paso = 2) => { let t = 0, n = 0; for (let k = 0; k < P.length; k += paso) { const x = P[k], y = P[k + 1], u = Math.round((x - W / 2) * q[2] + W / 2 + q[0]), v = Math.round((y - H / 2) * q[3] + H / 2 + q[1]); if (u < 0 || v < 0 || u >= W || v >= H) { t += 40; n++; continue; } t += Math.min(40, Math.abs(ga[y * W + x] - gb[v * W + u])); n++; } return t / n; };
+    let q = [0, 0, 1, 1], e = error(q);
+    for (let dy = -20; dy <= 20; dy += 4) for (let dx = -20; dx <= 20; dx += 4) { const r = [dx, dy, 1, 1], z = error(r, 6); if (z < e) { e = z; q = r; } } e = error(q);
+    for (const s of [[4, .016], [2, .008], [1, .004], [.5, .002], [.25, .001]]) for (let v = 0, sigue = true; sigue && v < 12; v++) { sigue = false; for (let c = 0; c < 4; c++) for (const g of [-1, 1]) { const r = [...q]; r[c] += g * s[c >> 1]; if (Math.abs(r[2] - 1) > .06 || Math.abs(r[3] - 1) > .06) continue; const z = error(r); if (z < e - 1e-4) { e = z; q = r; sigue = true; } } }
+    const o = new ImageData(W, H), d = gen.data;
+    for (let y = 0, j = 0; y < H; y++) for (let x = 0; x < W; x++, j += 4) {
+      const u = Math.max(0, Math.min(W - 1.001, (x - W / 2) * q[2] + W / 2 + q[0])), v = Math.max(0, Math.min(H - 1.001, (y - H / 2) * q[3] + H / 2 + q[1])), x0 = u | 0, y0 = v | 0, fx = u - x0, fy = v - y0, i = 4 * (y0 * W + x0);
+      for (let c = 0; c < 3; c++) o.data[j + c] = (d[i + c] * (1 - fx) + d[i + 4 + c] * fx) * (1 - fy) + (d[i + 4 * W + c] * (1 - fx) + d[i + 4 * W + 4 + c] * fx) * fy; o.data[j + 3] = 255;
+    }
+    return { im: o, q };
+  };
+  // Qué parte de lo que no es camisa quedó distinta a la foto (0 a 1).
+  const distinto = (foto, gen, camisa) => {
+    const a = foto.data, b = gen.data, tapa = crece(camisa, 26), dif = new Float32Array(N); let n = 0, m = 0;
+    for (let i = 0, j = 0; i < N; i++, j += 4) dif[i] = (Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2])) / 3;
+    const s = suaviza(dif, 6); for (let i = 0; i < N; i += 7) if (!tapa[i]) { n++; if (s[i] > 32) m++; } return n ? m / n : 1;
+  };
+  const revisa = (foto, gen, camisa) => { const p = distinto(foto, gen, camisa); if (p > .2) throw new Error('distinta'); return p; };
+
   // Devuelve a la imagen generada todo lo que no debía cambiar: cara, manos y fondo salen de la foto original.
-  const conserva = (foto, gen, camisa) => {
-    const a = foto.data, b = gen.data, gris = d => { const g = new Float32Array(N); for (let i = 0; i < N; i++) g[i] = luz(d, 4 * i); return g; }, ga = gris(a), gb = gris(b);
-    let mejor = 1e9, mx = 0, my = 0;
-    for (let dy = -4; dy < 5; dy++) for (let dx = -4; dx < 5; dx++) { let t = 0; for (let y = 8; y < H - 8; y += 5) for (let x = 8; x < W - 8; x += 5) t += Math.min(40, Math.abs(ga[y * W + x] - gb[(y + dy) * W + x + dx])); if (t < mejor) { mejor = t; mx = dx; my = dy; } }
-    const o = new ImageData(new Uint8ClampedArray(b), W, H), corre = (x, y) => Math.max(0, Math.min(H - 1, y - my)) * W + Math.max(0, Math.min(W - 1, x - mx));
-    const dif = new Float32Array(N); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const j = 4 * i, q = 4 * corre(x, y); dif[i] = Math.max(Math.abs(b[j] - a[q]), Math.abs(b[j + 1] - a[q + 1]), Math.abs(b[j + 2] - a[q + 2])); }
+  const repone = (foto, gen, camisa) => {
+    const a = foto.data, b = gen.data, o = new ImageData(new Uint8ClampedArray(b), W, H), dif = new Float32Array(N);
+    for (let i = 0, j = 0; i < N; i++, j += 4) dif[i] = Math.max(Math.abs(b[j] - a[j]), Math.abs(b[j + 1] - a[j + 1]), Math.abs(b[j + 2] - a[j + 2]));
     const s = suaviza(dif, 4), fija = suaviza(Float32Array.from(crece(camisa, 7)), 3), al = new Float32Array(N);
     for (let i = 0; i < N; i++) al[i] = Math.max(0, Math.min(1, (30 - s[i]) / 14)) * (1 - Math.min(1, fija[i] * 1.6));
     const f = suaviza(al, 2);
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = f[i] * (1 - Math.min(1, fija[i] * 1.6)); if (!k) continue; const j = 4 * i, q = 4 * corre(x, y); for (let c = 0; c < 3; c++) o.data[j + c] = b[j + c] * (1 - k) + a[q + c] * k; }
+    for (let i = 0, j = 0; i < N; i++, j += 4) { const k = f[i] * (1 - Math.min(1, fija[i] * 1.6)); if (k) for (let c = 0; c < 3; c++) o.data[j + c] = b[j + c] * (1 - k) + a[j + c] * k; }
     return o;
   };
+  const conserva = (foto, gen, camisa) => { const g = alinea(foto, gen, camisa).im; revisa(foto, g, camisa); return repone(foto, g, camisa); };
 
   // Prepara la base: camisa separada, luz de la tela y luz del lugar.
   const prepara = (foto, gen) => {
-    const nucleo = busca(gen.data), base = conserva(foto, gen, nucleo), d = base.data;
+    const recta = alinea(foto, gen, busca(gen.data)).im, nucleo = busca(recta.data); revisa(foto, recta, nucleo);
+    const base = repone(foto, recta, nucleo), d = base.data;
     const inv = m => m.map(x => x ? 0 : 1), dentro = inv(crece(inv(nucleo), 2)), fuera = inv(crece(nucleo, 4)), cerca = crece(nucleo, 3), centro = inv(crece(inv(nucleo), 1));
     // Color de la tela y del fondo a cada lado del borde: con los dos se sabe cuánta camisa hay en cada punto y no queda filo rojizo.
     const color = m => { const p = suaviza(Float32Array.from(m), 7), c = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) if (m[i]) e[i] = d[4 * i + q]; return suaviza(e, 7); }); return (i, q) => p[i] > .004 ? c[q][i] / p[i] : -1; };
@@ -91,5 +115,5 @@ window.TELA = (() => {
     for (let i = 0, j = 0; i < N; i++, j += 4) { const a = p.alfa[i] / 255; if (a) { const q = t[p.sombra[i]]; d[j] = d[j] * (1 - a) + q[0] * a; d[j + 1] = d[j + 1] * (1 - a) + q[1] * a; d[j + 2] = d[j + 2] * (1 - a) + q[2] * a; } }
     return url(o);
   };
-  return { W, H, lee, url, prepara, conserva, tinte };
+  return { W, H, lee, url, prepara, conserva, tinte, alinea, distinto, busca };
 })();
