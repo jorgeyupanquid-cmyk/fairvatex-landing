@@ -113,6 +113,47 @@ window.TELA = (() => {
     return { base, fondo, nucleo, sombra, alfa, luz: Math.max(.78, Math.min(1, luz(v, 0) / luz(FUCSIA, 0))) };
   };
 
+  // Raíz de una matriz 3x3 simétrica (e = .5) o su inversa (e = -.5).
+  const raiz = (A, e) => {
+    A = A.map(f => [...f]); const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let n = 0; n < 12; n++) for (const [p, q] of [[0, 1], [0, 2], [1, 2]]) {
+      if (Math.abs(A[p][q]) < 1e-9) continue; const g = .5 * Math.atan2(2 * A[p][q], A[p][p] - A[q][q]), c = Math.cos(g), s = Math.sin(g);
+      for (let k = 0; k < 3; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a + s * b; A[k][q] = c * b - s * a; }
+      for (let k = 0; k < 3; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a + s * b; A[q][k] = c * b - s * a; }
+      for (let k = 0; k < 3; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a + s * b; V[k][q] = c * b - s * a; }
+    }
+    return [0, 1, 2].map(i => [0, 1, 2].map(j => { let t = 0; for (let k = 0; k < 3; k++) t += V[i][k] * V[j][k] * Math.pow(Math.max(1, A[k][k]), e); return t; }));
+  };
+  const por = (A, B) => A.map(f => [0, 1, 2].map(j => f[0] * B[0][j] + f[1] * B[1][j] + f[2] * B[2][j]));
+  const reparto = P => { const n = P.length / 3, m = [0, 0, 0], S = [[90, 0, 0], [0, 90, 0], [0, 0, 90]]; for (let k = 0; k < P.length; k++) m[k % 3] += P[k] / n; for (let k = 0; k < P.length; k += 3) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i][j] += (P[k + i] - m[i]) * (P[k + j] - m[j]) / n; return { m, S }; };
+
+  // La imagen generada trae el dibujo de la camisa, pero con colores más claros o vivos: se llevan a los de la foto del catálogo.
+  // Los tonos que no son de la tela (piel, pantalón, cuello blanco) casi no se mueven.
+  const iguala = (im, p, catalogo, corta) => {
+    const d = im.data, c = catalogo.data, A = [], B = []; let x0 = W, x1 = 0, y0 = H, y1 = 0;
+    for (let i = 0; i < N; i++) if (p.nucleo[i]) { const x = i % W, y = i / W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const dentro = crece(p.nucleo.map(x => x ? 0 : 1), 5), an = x1 - x0, al = y1 - y0;
+    const piel = new Uint8Array(N);
+    if (corta) { // brazos descubiertos: el tono medio de la zona es el de la mano o el cuello, no el de la tela
+      const s = [0, 1, 2].map(q => { const e = new Float32Array(N); for (let i = 0; i < N; i++) e[i] = d[4 * i + q]; return suaviza(e, 7); }), K = [], T = [], borde = crece(p.nucleo, 22);
+      for (let i = 0; i < N; i += 3) { const r = s[0][i], g = s[1][i], b = s[2][i]; if (borde[i] && !p.nucleo[i] && r - g > 14 && g >= b - 4 && r > 60 && r < g * 2.1) K.push(r, g, b); const x = i % W, y = i / W | 0; if (!dentro[i] && x > x0 + an * .4 && x < x1 - an * .28 && y > y0 + al * .5 && y < y1 - al * .1) T.push(r, g, b); }
+      if (K.length > 60 && T.length) { const k = reparto(K).m, m = reparto(T).m, tono = v => { const t = v[0] + v[1] + v[2] + 1; return [v[0] / t, v[2] / t]; }, a = tono(k), z = tono(m); for (let i = 0; i < N; i++) if (p.nucleo[i]) { const v = tono([s[0][i], s[1][i], s[2][i]]); if (Math.hypot(v[0] - a[0], v[1] - a[1]) < Math.hypot(v[0] - z[0], v[1] - z[1])) piel[i] = 1; } }
+    }
+    for (let i = 0; i < N; i += 3) { const x = i % W, y = i / W | 0; if (!dentro[i] && !piel[i] && x > x0 + an * .3 && x < x1 - an * .15 && y > y0 + al * .22 && y < y1 - al * .08) A.push(d[4 * i], d[4 * i + 1], d[4 * i + 2]); }
+    for (let y = H * .5 | 0; y < H * .84; y += 2) for (let x = W * .36 | 0; x < W * .74; x += 2) { const j = 4 * (y * W + x); B.push(c[j], c[j + 1], c[j + 2]); }
+    if (A.length < 3000) return im;
+    const a = reparto(A), b = reparto(B); let n = 0, u = 0, w = 0; for (let i = 0; i < N; i += 3) if (!dentro[i]) { const s = p.sombra[i] / 120; n++; u += s; w += s * s; }
+    const sv = Math.max(0, w / n - (u / n) ** 2), claro = Math.min(...b.m) / 255, k = p.luz + (1 - p.luz) * .65 * claro, m = b.m.map(v => v * k), S = b.S.map((f, i) => f.map((v, j) => v * k * k + sv * m[i] * m[j]));
+    const r1 = raiz(a.S, .5), r2 = raiz(a.S, -.5), M = por(por(r2, raiz(por(por(r1, S), r1), .5)), r2), I = por(r2, r2);
+    const f = suaviza(Float32Array.from(p.nucleo, (v, i) => v && !piel[i] ? 1 : 0), 2), o = new ImageData(new Uint8ClampedArray(d), W, H);
+    for (let i = 0, j = 0; i < N; i++, j += 4) if (f[i] > .02) {
+      const v = [d[j] - a.m[0], d[j + 1] - a.m[1], d[j + 2] - a.m[2]]; let e = 0; for (let q = 0; q < 3; q++) for (let z = 0; z < 3; z++) e += v[q] * I[q][z] * v[z];
+      const peso = f[i] * .9 * Math.exp(-Math.max(0, e - 9) / 8);
+      for (let q = 0; q < 3; q++) { const g = M[q][0] * v[0] + M[q][1] * v[1] + M[q][2] * v[2] + m[q] - d[j + q]; o.data[j + q] = d[j + q] + Math.max(-60, Math.min(60, g)) * peso; }
+    }
+    return o;
+  };
+
   // Pone un color liso, adaptado a la luz de la foto.
   const tinte = (p, color) => {
     const claro = Math.min(...color) / 255, k = p.luz + (1 - p.luz) * .65 * claro, tibio = p.luz < .93 ? [1, .972, .94] : [1, 1, 1], c = color.map((z, i) => z * k * tibio[i]);
@@ -121,5 +162,5 @@ window.TELA = (() => {
     for (let i = 0, j = 0; i < N; i++, j += 4) { const a = p.alfa[i] / 255; if (a) { const q = t[p.sombra[i]]; d[j] = d[j] * (1 - a) + q[0] * a; d[j + 1] = d[j + 1] * (1 - a) + q[1] * a; d[j + 2] = d[j + 2] * (1 - a) + q[2] * a; } }
     return url(o);
   };
-  return { W, H, lee, url, prepara, conserva, tinte, alinea, distinto, busca };
+  return { W, H, lee, url, prepara, conserva, tinte, iguala, alinea, distinto, busca };
 })();

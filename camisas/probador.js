@@ -173,8 +173,9 @@ const prueba = async () => { // una camisa a rayas, a cuadros o de manga corta: 
   if (ocupado) return; const m = M[act], yo = turno; if (!m || lista(m)) return;
   ocupado = true; control = new AbortController(); $('p-pide').textContent = 'Poniéndotela, unos segundos…'; $('p-pide').disabled = true; avisa(4, '');
   try {
-    const g = await TELA.lee(await genera(m.id, control.signal)); if (yo !== turno) return;
-    hechas[m.id] = TELA.url(TELA.conserva(original, g, tela.nucleo)); mide('probador_una', { modelo: m.id });
+    const [g, k] = await Promise.all([genera(m.id, control.signal).then(TELA.lee), TELA.lee(foto(m.id)).catch(() => null)]); if (yo !== turno) return;
+    const recta = TELA.conserva(original, g, tela.nucleo);
+    hechas[m.id] = TELA.url(k ? TELA.iguala(recta, tela, k, m.manga === 'corta') : recta); mide('probador_una', { modelo: m.id });
   } catch (e) { if (yo === turno && M[act] === m) avisa(4, motivo(e)); }
   finally { ocupado = false; $('p-pide').disabled = false; $('p-pide').textContent = 'Probármela'; if (yo === turno && M[act] === m && hechas[m.id]) { $('p-pide').hidden = true; delete A.dataset.s; act = -1; dibuja(); } }
 };
