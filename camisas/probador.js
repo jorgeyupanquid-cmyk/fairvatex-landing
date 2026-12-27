@@ -107,7 +107,7 @@ const genera = async (camisa, señal) => {
     if (!demo) throw falla('demo'); const d = DEMO.find(d => d.id === demo); if (!d.camisas.includes(camisa)) throw falla('demo2');
     await new Promise(r => setTimeout(r, 1200)); return `/camisas/demo/${demo}-${camisa}.jpg`;
   }
-  let r; const mio = control, corte = setTimeout(() => mio?.abort(), 125000);
+  let r; const mio = control, corte = setTimeout(() => mio?.abort(), 195000);
   try {
     r = await fetch(`${C.probador}/pedido?camisa=${camisa}&yo=${yo()}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: enviada, signal: señal }); if (!r.ok) throw falla(r.status);
     const b = await r.blob(); if (!/^image\//.test(b.type)) throw falla(); return URL.createObjectURL(b);
@@ -117,7 +117,7 @@ const genera = async (camisa, señal) => {
 let enviada;
 // Número al azar para contar las pruebas del día. No dice quién es.
 const yo = () => { let v = ''; try { v = localStorage.getItem('probador') || ''; if (!v) localStorage.setItem('probador', v = crypto.randomUUID()); } catch { /* navegación privada */ } return v || (yo.v ??= crypto.randomUUID()); };
-const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 45 ? 'Suele tardar cerca de medio minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal. Ya casi.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
+const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 90 ? 'Suele tardar alrededor de un minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal. Ya casi.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
 // Con muy poca luz la inteligencia artificial inventa otra cara. Se mira también lo más claro de la zona, para no confundir una piel oscura con una foto oscura.
 const oscura = () => {
   const c = document.createElement('canvas'); c.width = 80; c.height = 100; const x = c.getContext('2d'); x.drawImage(L, 0, 0, 80, 100); const d = x.getImageData(20, 4, 40, 44).data, v = [];
@@ -177,7 +177,7 @@ P.addEventListener('pointerdown', quieta);
 let ocupado = false;
 const prueba = async () => { // una camisa a rayas, a cuadros o de manga corta: su propia imagen
   if (ocupado) return; const m = M[act], yo = turno; if (!m || lista(m)) return;
-  ocupado = true; control = new AbortController(); $('p-pide').textContent = 'Poniéndotela, unos segundos…'; $('p-pide').disabled = true; avisa(4, '');
+  ocupado = true; control = new AbortController(); $('p-pide').textContent = 'Poniéndotela, cerca de un minuto…'; $('p-pide').disabled = true; avisa(4, '');
   try {
     const [g, k] = await Promise.all([genera(m.id, control.signal).then(TELA.lee), TELA.lee(foto(m.id)).catch(() => null)]); if (yo !== turno) return;
     const recta = TELA.conserva(original, g, tela.nucleo);
