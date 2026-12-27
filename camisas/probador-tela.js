@@ -132,7 +132,7 @@ window.TELA = (() => {
       sombra[i] = Math.min(255, s * 120); alfa[i] = a * 255;
     }
     // Luz cálida: solo si la propia tela perdió azul. Una foto apenas oscura no vuelve crema a la camisa blanca.
-    return { base, fondo, nucleo, sombra, alfa, calor: Math.max(0, Math.min(1, (.53 - v[2] / v[0]) / .06)), luz: Math.max(.78, Math.min(1, luz(v, 0) / luz(FUCSIA, 0))) };
+    return { foto, base, fondo, nucleo, sombra, alfa, calor: Math.max(0, Math.min(1, (.53 - v[2] / v[0]) / .06)), luz: Math.max(.78, Math.min(1, luz(v, 0) / luz(FUCSIA, 0))) };
   };
 
   // Raíz de una matriz 3x3 simétrica (e = .5) o su inversa (e = -.5).
@@ -167,7 +167,11 @@ window.TELA = (() => {
     const a = reparto(A), b = reparto(B); let n = 0, u = 0, w = 0; for (let i = 0; i < N; i += 3) if (!dentro[i]) { const s = p.sombra[i] / 120; n++; u += s; w += s * s; }
     const sv = Math.max(0, w / n - (u / n) ** 2), claro = Math.min(...b.m) / 255, k = p.luz + (1 - p.luz) * .65 * claro, m = b.m.map(v => v * k), S = b.S.map((f, i) => f.map((v, j) => v * k * k + sv * m[i] * m[j]));
     const r1 = raiz(a.S, .5), r2 = raiz(a.S, -.5), M = por(por(r2, raiz(por(por(r1, S), r1), .5)), r2), I = por(r2, r2);
-    const f = suaviza(Float32Array.from(p.nucleo, (v, i) => v && !piel[i] ? 1 : 0), 2), o = new ImageData(new Uint8ClampedArray(d), W, H);
+    // La zona viene de la manga larga: en una corta incluye pared y brazo. Lo que sigue igual que en la foto no es tela y no se toca.
+    const h = p.foto.data, e8 = new Float32Array(N); for (let i = 0, j = 0; i < N; i++, j += 4) e8[i] = Math.max(Math.abs(d[j] - h[j]), Math.abs(d[j + 1] - h[j + 1]), Math.abs(d[j + 2] - h[j + 2]));
+    const s8 = suaviza(e8, 8), s2 = suaviza(e8, 1); let quieto = Uint8Array.from(s8, v => v < 16 ? 1 : 0);
+    for (let n = 0; n < 16; n++) { const b = quieto.slice(); for (let i = W; i < N - W; i++) if (!quieto[i] && s2[i] < 20 && (quieto[i - 1] || quieto[i + 1] || quieto[i - W] || quieto[i + W])) b[i] = 1; quieto = b; }
+    const f = suaviza(Float32Array.from(p.nucleo, (v, i) => v && !piel[i] && !quieto[i] ? 1 : 0), 2), o = new ImageData(new Uint8ClampedArray(d), W, H);
     for (let i = 0, j = 0; i < N; i++, j += 4) if (f[i] > .02) {
       const v = [d[j] - a.m[0], d[j + 1] - a.m[1], d[j + 2] - a.m[2]]; let e = 0; for (let q = 0; q < 3; q++) for (let z = 0; z < 3; z++) e += v[q] * I[q][z] * v[z];
       const peso = f[i] * .9 * Math.exp(-Math.max(0, e - 9) / 8);
