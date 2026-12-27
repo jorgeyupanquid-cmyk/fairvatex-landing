@@ -1,9 +1,9 @@
 /* PROBADOR «Pruébatela»: el cliente sube su foto y desliza entre las camisas.
-   Se enciende en datos.js con CATALOGO.probador = '/api/probador'. Vacío = no aparece ningún botón.
-   Lo que se le pide a esa dirección:  POST { foto: 'data:image/jpeg…' de 1024x1280, camisa: '88' }
-   Lo que debe responder:              { imagen: 'data:image/jpeg…' }, la misma foto con esa camisa puesta
-   Errores: 422 no se ve una persona, 429 llegó a su límite de hoy, 503 apagado u ocupado.
-   El límite por persona, el tope de gasto y borrar las fotos le tocan al servidor. */
+   Se enciende en datos.js con CATALOGO.probador = la dirección del buzón. Vacío = no aparece ningún botón.
+   GET  {buzón}/estado                    { abierto }: si la PC de la tienda está encendida y libre
+   POST {buzón}/pedido?camisa=88&yo=<id>  cuerpo: la foto en JPG de 1024x1280; responde la misma foto con esa camisa, en JPG
+   Errores: 422 no se ve una persona, 429 llegó a su límite de hoy, 503 apagado u ocupado, 504 tardó demasiado.
+   El límite por persona lo lleva el buzón. */
 if (window.CATALOGO?.probador && document.getElementById('ficha')) {
 const C = window.CATALOGO, DEMO = window.PROBADOR_DEMO, $ = id => document.getElementById(id);
 const soles = n => 'S/\u00a0' + n, foto = id => `/camisas/img/${id}.webp`;
@@ -15,7 +15,7 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="probador" aria-labell
 <section class="pr" id="p-1"><h2 id="p-tit" tabindex="-1">Mírate con la camisa puesta</h2>
   <p>Sube una foto tuya y desliza entre las camisas para ver cómo se te ven.</p>
   <ul><li>De frente, con los brazos abajo</li><li>Que se vea de la cabeza a la cintura</li><li>Tú solo en la foto y con buena luz</li></ul>
-  <label class="ok"><input type="checkbox" id="p-ok"><span>Soy mayor de edad, salgo yo en la foto y acepto que la procesen con inteligencia artificial solo para esta prueba.</span></label>
+  <label class="ok"><input type="checkbox" id="p-ok"><span>Soy mayor de edad, salgo yo en la foto y acepto que la procesen con inteligencia artificial solo para esta prueba. La tienda no guarda mi foto.</span></label>
   <p role="alert" id="p-err1" hidden></p>
   <div class="bts"><button class="bt" id="p-elige" type="button">Elegir mi foto</button></div>
   <input type="file" id="p-foto" accept="image/*" tabindex="-1" aria-hidden="true">
@@ -55,7 +55,12 @@ const pasa = n => {
   $('probador').scrollTop = 0; $('p-' + n).querySelector('h2').focus({ preventScroll: true });
 };
 const avisa = (n, t) => { const e = $('p-err' + n); e.textContent = t; e.hidden = !t; };
-const abre = id => { pedida = id; $('ficha').close(); $('probador').showModal(); if (tela) { pasa(4); arma(); ve(lugar(id)); } else pasa(1); mide('probador_abre', { modelo: id }); };
+const abre = id => { pedida = id; $('ficha').close(); $('probador').showModal(); if (tela) { pasa(4); arma(); ve(lugar(id)); } else { pasa(1); atiende(); } mide('probador_abre', { modelo: id }); };
+const atiende = async () => { // se pregunta antes de pedirle la foto
+  if (C.probador === 'demo') return; let si = false;
+  try { si = (await (await fetch(C.probador + '/estado', { signal: AbortSignal.timeout(8000) })).json()).abierto; } catch { /* sin respuesta: cerrado */ }
+  $('p-elige').disabled = !si; if (!$('p-1').hidden) avisa(1, si ? '' : 'El probador está descansando en este momento. Intenta más tarde o pide tu camisa por WhatsApp.');
+};
 const cierra = () => { para(); $('probador').close(); };
 const para = () => { turno++; control?.abort(); clearInterval(reloj); };
 
@@ -94,31 +99,36 @@ $('p-zoom').oninput = () => { acerca(+$('p-zoom').value); encuadra(); };
 $('p-marco').addEventListener('wheel', e => { e.preventDefault(); acerca(vista.k * (e.deltaY < 0 ? 1.08 : .93)); encuadra(); }, { passive: false });
 
 // ---------- 3. Pedir la imagen
-const MENSAJES = { 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Ya usaste tus pruebas de hoy. Vuelve mañana o pídenos ayuda por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
+const MENSAJES = { 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Ya usaste tus pruebas de hoy. Vuelve mañana o pídenos ayuda por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
 const falla = c => Object.assign(new Error('probador'), { aviso: MENSAJES[c] || 'No pudimos ponerte la camisa. Revisa tu internet e intenta otra vez.' });
 const genera = async (camisa, señal) => {
   if (C.probador === 'demo') {
     if (!demo) throw falla('demo'); const d = DEMO.find(d => d.id === demo); if (!d.camisas.includes(camisa)) throw falla('demo2');
     await new Promise(r => setTimeout(r, 1200)); return `/camisas/demo/${demo}-${camisa}.jpg`;
   }
-  let r; const corte = setTimeout(() => control?.abort(), 120000);
-  try { r = await fetch(C.probador, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ foto: enviada, camisa }), signal: señal }); if (!r.ok) throw falla(r.status); const j = await r.json(); if (!/^data:image\//.test(j.imagen)) throw falla(); return j.imagen; }
-  catch (e) { throw e.aviso ? e : falla(); } finally { clearTimeout(corte); }
+  let r; const mio = control, corte = setTimeout(() => mio?.abort(), 125000);
+  try {
+    r = await fetch(`${C.probador}/pedido?camisa=${camisa}&yo=${yo()}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: enviada, signal: señal }); if (!r.ok) throw falla(r.status);
+    const b = await r.blob(); if (!/^image\//.test(b.type)) throw falla(); return URL.createObjectURL(b);
+  }
+  catch (e) { if (señal.aborted) fetch(`${C.probador}/cancela?yo=${yo()}`, { method: 'POST', keepalive: true }).catch(() => {}); throw e.aviso ? e : falla(); } finally { clearTimeout(corte); }
 };
-let enviada = '';
+let enviada;
+// Número al azar para contar las pruebas del día. No dice quién es.
+const yo = () => { let v = ''; try { v = localStorage.getItem('probador') || ''; if (!v) localStorage.setItem('probador', v = crypto.randomUUID()); } catch { /* navegación privada */ } return v || (yo.v ??= crypto.randomUUID()); };
 const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 45 ? 'Suele tardar cerca de medio minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal. Ya casi.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
 const viste = async () => {
   para(); const yo = turno; control = new AbortController();
-  enviada = L.toDataURL('image/jpeg', .9); $('p-fondo').style.backgroundImage = `url(${enviada})`; pasa(3); cuenta();
+  const vista = L.toDataURL('image/jpeg', .9); $('p-fondo').style.backgroundImage = `url(${vista})`; pasa(3); cuenta();
   try {
-    const [f, g] = [await TELA.lee(enviada), await genera(BASE, control.signal).then(TELA.lee)]; if (yo !== turno) return;
+    enviada = await (await fetch(vista)).blob(); const [f, g] = [await TELA.lee(vista), await genera(BASE, control.signal).then(TELA.lee)]; if (yo !== turno) return;
     const t = TELA.prepara(f, g);
     original = f; tela = t; hechas = {}; puestas = {}; clearInterval(reloj); pasa(4); arma(); ve(lugar(pedida)); mide('probador_listo');
     if (!facil(M[lugar(pedida)])) prueba();
   } catch (e) { if (yo !== turno) return; clearInterval(reloj); pasa(2); avisa(2, e.aviso || (e.message === 'sin-camisa' ? MENSAJES[422] : falla().aviso)); mide('probador_falla'); }
 };
 $('p-viste').onclick = viste; $('p-cancela').onclick = () => { para(); pasa(2); };
-const nueva = () => { para(); tela = null; act = -1; pasa(1); }; $('p-otra2').onclick = nueva; $('p-otra4').onclick = nueva;
+const nueva = () => { para(); tela = null; act = -1; pasa(1); atiende(); }; $('p-otra2').onclick = nueva; $('p-otra4').onclick = nueva;
 
 // ---------- 4. Deslizar entre camisas
 const P = $('p-pista'), T = $('p-tira'), A = $('p-a'), B = $('p-b');
