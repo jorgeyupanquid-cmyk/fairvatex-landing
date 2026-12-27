@@ -129,7 +129,7 @@ $('p-zoom').oninput = () => { acerca(+$('p-zoom').value); encuadra(); };
 $('p-marco').addEventListener('wheel', e => { e.preventDefault(); acerca(vista.k * (e.deltaY < 0 ? 1.08 : .93)); encuadra(); }, { passive: false });
 
 // ---------- 3. Pedir la imagen
-const MENSAJES = { 401: 'Ese código no sirve. Revísalo o pídenos uno nuevo: vence el mismo día.', 410: 'Este código ya se usó con otra foto o se acabaron sus pruebas. Pídenos otro.', 451: 'Con esta foto no pudimos hacer la prueba. Escríbenos por WhatsApp o ven a la tienda: te ayudamos con el modelo y la talla.', 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Hubo demasiados códigos equivocados. Espera una hora o escríbenos por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
+const MENSAJES = { 401: 'Ese código no sirve. Revísalo o pídenos uno nuevo: vence el mismo día.', 410: 'Este código ya se usó con otra foto o se acabaron sus pruebas. Pídenos otro.', 451: 'Con esta foto no pudimos hacer la prueba. Escríbenos por WhatsApp o ven a la tienda: te ayudamos con el modelo y la talla.', 422: 'No distinguimos bien a la persona. Usa una foto de frente, de la cabeza a la cintura.', 429: 'Hubo demasiados códigos equivocados. Espera una hora o escríbenos por WhatsApp.', 503: 'El probador está ocupado. Intenta de nuevo en unos minutos.', 504: 'Tardó demasiado. Intenta de nuevo en unos minutos: tu código sigue valiendo.', demo: 'Esta copia todavía no viste fotos nuevas. Usa una de las fotos de prueba.', demo2: 'En esta copia solo están la N.º 48 y la N.º 85. Las demás salen cuando se conecte el servicio.' };
 const DISTINTA = 'Esta vez la imagen no salió bien. Inténtalo de nuevo.', motivo = e => e.aviso || ({ 'sin-camisa': MENSAJES[422], distinta: DISTINTA }[e.message]) || falla().aviso;
 const falla = c => Object.assign(new Error('probador'), { aviso: MENSAJES[c] || 'No pudimos ponerte la camisa. Revisa tu internet e intenta otra vez.' });
 const genera = async (camisa, señal) => {
@@ -137,7 +137,7 @@ const genera = async (camisa, señal) => {
     if (!demo) throw falla('demo'); const d = DEMO.find(d => d.id === demo); if (!d.camisas.includes(camisa)) throw falla('demo2');
     await new Promise(r => setTimeout(r, 1200)); return `/camisas/demo/${demo}-${camisa}.jpg`;
   }
-  let r; const mio = control, corte = setTimeout(() => mio?.abort(), 195000);
+  let r; const mio = control, corte = setTimeout(() => mio?.abort(), 255000);
   try {
     r = await fetch(`${C.probador}/pedido?camisa=${camisa}&yo=${yo()}`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-codigo': codigo }, body: enviada, signal: señal }); if (!r.ok) throw falla(r.status);
     const b = await r.blob(); if (!/^image\//.test(b.type)) throw falla(); return URL.createObjectURL(b);
@@ -147,7 +147,7 @@ const genera = async (camisa, señal) => {
 let enviada;
 // Número al azar para contar las pruebas del día. No dice quién es.
 const yo = () => { let v = ''; try { v = localStorage.getItem('probador') || ''; if (!v) localStorage.setItem('probador', v = crypto.randomUUID()); } catch { /* navegación privada */ } return v || (yo.v ??= crypto.randomUUID()); };
-const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 90 ? 'Suele tardar alrededor de un minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal. Ya casi.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
+const cuenta = () => { const t0 = Date.now(), pon = () => { const s = Math.round((Date.now() - t0) / 1000); $('p-estado').textContent = s < 90 ? 'Suele tardar alrededor de un minuto. Es una sola espera: después deslizas entre todas las lisas.' : 'Está tardando más de lo normal, hasta unos 4 minutos. No cierres la página.'; }; clearInterval(reloj); pon(); reloj = setInterval(pon, 5000); };
 // Con muy poca luz la inteligencia artificial inventa otra cara. Se mira también lo más claro de la zona, para no confundir una piel oscura con una foto oscura.
 const oscura = () => {
   const c = document.createElement('canvas'); c.width = 80; c.height = 100; const x = c.getContext('2d'); x.drawImage(L, 0, 0, 80, 100); const d = x.getImageData(20, 4, 40, 44).data, v = [];
