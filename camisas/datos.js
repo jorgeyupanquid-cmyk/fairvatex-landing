@@ -11,7 +11,7 @@ window.CATALOGO = {
   registro: 'https://fairvatex-tallas.fairvatex.workers.dev',
 
   // Tallas: cada letra con sus números de cuello. Un modelo con otras tallas lleva las suyas: { tallas: [['M', ['15']]] }
-  tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
+  tallas: [['XXS', ['12', '12½']], ['XS', ['13', '13½']], ['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]],
 
   // Si cambian, cambiar también el título, la descripción y el texto de index.html (es lo que lee Google).
   // Precio por unidad en soles, según el tipo: un solo color, y oxford, rayas o diseños (dicho por el dueño el 26-12-2026)
