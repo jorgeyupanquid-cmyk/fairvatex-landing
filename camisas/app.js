@@ -1,5 +1,7 @@
 {
-const C = window.CATALOGO, $ = id => document.getElementById(id);
+const C = window.CATALOGO, marca = document.body.dataset.marca || 'Duvalier'; // excelente.html lleva data-marca="Excelente"
+if (marca === 'Excelente') C.modelos = C.excelente;
+const $ = id => document.getElementById(id);
 const soles = n => 'S/ ' + n.toFixed(2).replace(/\.00$/, '');
 const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t + medir.origen)}`;
 const tabla = (cab, filas) => `<table><thead><tr>${cab.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr>${f.map(d => `<td>${d}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -19,15 +21,15 @@ if ($('rejilla')) {
   const pinta = () => {
     for (const b of $('filtros').children) b.setAttribute('aria-pressed', b.dataset.f === filtro);
     $('rejilla').innerHTML = C.modelos.filter(pasa).map((m, i) =>
-      `<button type="button" data-m="${m.id}"><img src="/camisas/img/${m.id}.webp" alt="Camisa Duvalier ${m.nombre.toLowerCase()}" width="640" height="800"${i > 3 ? ' loading="lazy"' : ''}><h2>${m.nombre}</h2><p>Modelo ${m.id}${m.precio == null ? '' : ` · <b>${soles(m.precio)}</b>`}</p></button>`).join('');
+      `<button type="button" data-m="${m.id}"><img src="/camisas/img/${m.id}.webp" alt="Camisa ${marca} ${m.nombre.toLowerCase()}" width="640" height="800"${i > 3 ? ' loading="lazy"' : ''}><h2>${m.nombre}</h2><p>Modelo ${m.id}${m.precio == null ? '' : ` · <b>${soles(m.precio)}</b>`}</p></button>`).join('');
   };
-  $('filtros').innerHTML = filtros.map(([k, t, c]) => `<button type="button" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('');
+  $('filtros').innerHTML = filtros.filter(([k]) => { const [c, x] = k.split(':'), n = C.modelos.filter(m => m[c] === x).length; return !x || (n && n < C.modelos.length); }).map(([k, t, c]) => `<button type="button" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('');
   $('filtros').onclick = e => {
     const b = e.target.closest('[data-f]'); if (!b) return;
     filtro = b.dataset.f; pinta();
     if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
   };
-  $('total').textContent = `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`.replace(/S\/ /g, 'S/\u00a0');
+  $('total').textContent = (marca === 'Excelente' ? `${C.modelos.length} colores, todos a ${soles(C.precios.lisa)}. Manga larga. Toca uno y pídelo por WhatsApp.` : `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`).replace(/S\/ /g, 'S/\u00a0');
 
   let act, talla = '', sugerida = '', ref = '', probada = false;
   const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codigo = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => LETRAS[x % 32]).join(''); // sin I, O, 0 ni 1
@@ -41,7 +43,7 @@ if ($('rejilla')) {
   const cuantas = () => Math.max(1, Math.min(999, parseInt($('f-cant').value, 10) || 1));
   const enlace = () => {
     const t = talla, n = cuantas(), p = act.precio == null ? '' : ` Precio: ${soles(act.precio)}${n === 1 ? '' : ' cada una'}.`;
-    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}.${p}${probada ? ' Me la probé en la web.' : ''} ¿Hay stock?${C.registro ? ` Código ${ref}.` : ''}`);
+    $('f-pedir').href = wa(`Hola, quiero ${n} ${n === 1 ? 'camisa' : 'camisas'}${marca === 'Duvalier' ? '' : ' ' + marca} modelo ${act.id} «${act.nombre}»${t ? `, talla ${t}` : '. Ayúdenme con la talla'}.${p}${probada ? ' Me la probé en la web.' : ''} ¿Hay stock?${C.registro ? ` Código ${ref}.` : ''}`);
   };
   $('rejilla').onclick = e => { const b = e.target.closest('[data-m]'); if (b) abre(b.dataset.m); };
   const abre = window.abreFicha = (id, yaProbada = false) => {
@@ -61,10 +63,10 @@ if ($('rejilla')) {
   $('f-talla').onclick = e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     talla = b.dataset.t; $('f-mide').hidden = !!talla && !['f-cm', 'f-est', 'f-peso'].some(numero); // si ya se midió, sus medidas se quedan aunque elija otra
-    marca(); if (!talla) $('f-cm').focus();
+    resalta(); if (!talla) $('f-cm').focus();
   };
   const numero = id => parseFloat(($(id)?.value || '').replace(',', '.')) || null;
-  const marca = () => { for (const x of $('f-talla').querySelectorAll('[data-t]')) x.setAttribute('aria-pressed', x.dataset.t === talla); enlace(); };
+  const resalta = () => { for (const x of $('f-talla').querySelectorAll('[data-t]')) x.setAttribute('aria-pressed', x.dataset.t === talla); enlace(); };
   // Recomendación con el cuello: el número es su contorno en pulgadas (15½ = 39,4 cm) y se busca el más cercano.
   // Con estatura y peso todavía no se recomienda: se guardan para armar ese cálculo cuando haya suficientes ventas.
   $('f-talla').oninput = e => {
@@ -72,7 +74,7 @@ if ($('rejilla')) {
     let t = '', antes = sugerida; sugerida = '';
     if (cm >= 25) { const [l, n, c] = T.reduce((a, b) => Math.abs(b[2] - cm) < Math.abs(a[2] - cm) ? b : a); if (Math.abs(c - cm) <= .8) { sugerida = `${n} (${l})`; t = `Te recomendamos la ${l}, cuello ${n}. Si prefieres otra, elígela arriba.`; } else t = 'No tenemos esa medida en la web. Escríbenos y te ayudamos.'; }
     else if (!cm && numero('f-est') && numero('f-peso')) t = 'Con el cuello te la decimos al instante. Si no puedes medirlo, te ayudamos por WhatsApp.';
-    $('f-tu').textContent = t; if (e.target.id === 'f-cm' && (!talla || talla === antes)) talla = sugerida; marca();
+    $('f-tu').textContent = t; if (e.target.id === 'f-cm' && (!talla || talla === antes)) talla = sugerida; resalta();
   };
   // Al pedir, se anota la talla con un código que también va en el mensaje. Las medidas, solo si el cliente marca la casilla.
   const anota = () => {

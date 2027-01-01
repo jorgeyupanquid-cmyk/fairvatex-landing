@@ -19,6 +19,7 @@ button{font-family:inherit}
 .aviso{background:#ffe08a;color:#3d2c00;padding:10px max(4vw,14px);font-size:14px;font-weight:600}
 
 /* Catálogo */
+.mar{display:flex;gap:8px;margin-bottom:16px}.mar a{flex:0 1 190px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:2px solid var(--marca);border-radius:6px;color:var(--marca);font-weight:700;font-size:17px;text-decoration:none}.mar a:hover{background:var(--celeste)}.mar [aria-current]{background:var(--marca);color:#fff}
 .tit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .tit p{color:var(--suave)}
 .fil{position:sticky;top:0;z-index:4;background:#fff;margin:12px 0 18px;padding:8px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
