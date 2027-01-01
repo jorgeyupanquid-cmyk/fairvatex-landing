@@ -119,7 +119,7 @@ window.CATALOGO = {
     ['28', 'Blanca, tela fina, manga corta', 'blanco', 'lisa', { manga: 'corta' }]
   ].map(([id, nombre, color, tipo, mas]) => ({ id, nombre, color, tipo, ...mas })),
 
-  // Camisas Excelente (página excelente.html): todas de un solo color y manga larga, al precio «lisa».
+  // Camisas Excelente (página excelente.html): todas de un solo color y manga larga, al precio «lisa». No hay XXS ni XS.
   // Los nombres y los colores salen del muestrario de la marca. [número, nombre, color para el filtro]
   excelente: [
     ['E01', 'Blanco', 'blanco'],
@@ -188,6 +188,6 @@ window.CATALOGO = {
     ['E64', 'Verde ron', 'oscuro'],
     ['E65', 'Verde botella', 'oscuro'],
     ['E66', 'Verde pacay', 'verde']
-  ].map(([id, nombre, color]) => ({ id, nombre, color, tipo: 'lisa' }))
+  ].map(([id, nombre, color]) => ({ id, nombre, color, tipo: 'lisa', tallas: [['S', ['14', '14½']], ['M', ['15', '15½']], ['L', ['16', '16½']], ['XL', ['17']]] }))
 };
 for (const m of [...window.CATALOGO.modelos, ...window.CATALOGO.excelente]) m.precio ??= window.CATALOGO.precios[m.tela || m.tipo];

@@ -29,7 +29,7 @@ if ($('rejilla')) {
     filtro = b.dataset.f; pinta();
     if ($('rejilla').getBoundingClientRect().top < 0) scrollTo({ top: $('rejilla').offsetTop - 72 });
   };
-  $('total').textContent = (marca === 'Excelente' ? `${C.modelos.length} colores, todos a ${soles(C.precios.lisa)}. Manga larga. Toca uno y pídelo por WhatsApp.` : `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`).replace(/S\/ /g, 'S/\u00a0');
+  $('total').textContent = (marca === 'Excelente' ? `${C.modelos.length} colores, todos a ${soles(C.precios.lisa)}. Tallas S a XL, manga larga. Toca uno y pídelo por WhatsApp.` : `${C.modelos.length} modelos de camisas de vestir. Un solo color: ${soles(C.precios.lisa)}. Oxford, a rayas y con diseño: ${soles(C.precios.rayas)}. Toca una y pídela por WhatsApp.`).replace(/S\/ /g, 'S/\u00a0');
 
   let act, talla = '', sugerida = '', ref = '', probada = false;
   const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', codigo = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => LETRAS[x % 32]).join(''); // sin I, O, 0 ni 1
